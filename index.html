@@ -57,6 +57,7 @@ label input,label select{color:var(--ink)}
 .gcard form{display:grid;gap:14px}
 .gcard .brand{color:var(--ac);font-weight:600;margin-bottom:24px;display:flex;align-items:center;gap:10px}
 .coin{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ac);color:var(--on);font:600 14px "Inter Tight",sans-serif}
+.tutv{display:block;width:100%;max-height:62vh;border-radius:14px;background:#000;aspect-ratio:412/860;object-fit:contain}
 .inst{display:grid;gap:8px;background:var(--pn2);border-radius:14px;padding:14px;margin:-8px 0 20px}
 .inst span{font-size:14px;color:var(--mu)}
 .inst ol{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
@@ -230,7 +231,15 @@ dialog footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padd
 
 <!-- Login / criação de acesso -->
 <div id="gate" hidden>
- <div class="gcard">
+ <div class="gcard" id="tut" hidden>
+  <p class="brand"><span class="coin">R$</span> Finanças do Murilo</p>
+  <h1>Veja como usar</h1>
+  <p class="hint" style="margin-bottom:14px">Assista antes de começar. São 2 minutos e mostram tudo: cadastro, gastos, parcelas, contas fixas e hora extra.</p>
+  <video class="tutv" id="tut-v" controls playsinline preload="metadata" poster="tutorial-poster.jpg" src="tutorial.mp4"></video>
+  <button class="pri" id="tut-ok" style="width:100%;margin-top:16px">Já assisti, quero começar</button>
+  <button type="button" class="lnk" id="tut-skip" style="width:100%">Pular por agora</button>
+ </div>
+ <div class="gcard" id="gmain">
   <p class="brand"><span class="coin">R$</span> Finanças do Murilo</p>
   <div id="g-inst" class="inst" hidden>
    <b>Coloque o app na tela do seu celular</b>
@@ -387,6 +396,7 @@ dialog footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padd
    <p class="dsec">Seus dados</p>
    <button class="dn" id="b-bkp">Salvar backup</button>
    <label class="dn" style="cursor:pointer">Restaurar backup<input type="file" id="b-rst" accept="application/json,.json" hidden></label>
+   <button class="dn" id="b-tut">Como usar (vídeo)</button>
    <button class="dn" id="b-inst">Instalar no celular</button>
    <button class="dn" id="b-ativ" hidden>Ativar aplicativo</button>
   </div>
@@ -496,6 +506,13 @@ dialog footer{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padd
  </div>
 </dialog>
 
+<dialog id="dtut" aria-label="Como usar">
+ <div class="dbody">
+  <div class="dh"><h2>Como usar</h2><button type="button" class="x" data-close>Fechar</button></div>
+  <video class="tutv" id="dtut-v" controls playsinline preload="none" poster="tutorial-poster.jpg"></video>
+ </div>
+</dialog>
+
 <div id="toast" hidden><span id="toast-t"></span><button id="toast-u" hidden>Desfazer</button></div>
 
 <script>
@@ -573,8 +590,15 @@ async function boot(){
 /* ---------- login ---------- */
 async function hashPw(pw,salt){const enc=new TextEncoder();const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const sess={get(){try{return sessionStorage.getItem(LK+'-s')}catch{return null}},set(v){try{v?sessionStorage.setItem(LK+'-s',v):sessionStorage.removeItem(LK+'-s')}catch{}}};
+function tutVisto(){try{return localStorage.getItem('fin-tut')==='1'}catch{return false}}
+function tutFim(){try{localStorage.setItem('fin-tut','1')}catch{}const v=$('#tut-v');v.pause();$('#tut').hidden=true;$('#gmain').hidden=false;gate()}
+$('#tut-ok').onclick=tutFim;$('#tut-skip').onclick=tutFim;
+$('#b-tut').onclick=()=>{drawer(false);const v=$('#dtut-v');if(!v.src)v.src='tutorial.mp4';$('#dtut').showModal();v.play().catch(()=>{})};
+$('#dtut').addEventListener('close',()=>$('#dtut-v').pause());
 function gate(){
  $('#gate').hidden=false;$('#app').hidden=true;$('#g-lock').hidden=true;
+ if(WEB&&!tutVisto()&&!(S.perfil?.hash&&sess.get()===S.perfil.hash.slice(0,20))){$('#tut').hidden=false;$('#gmain').hidden=true;return}
+ $('#tut').hidden=true;$('#gmain').hidden=false;
  $('#g-mode').textContent=WEB?'Seus dados ficam guardados neste aparelho. Use "Salvar backup" no menu para não perder nada.':mode==='db'?'Seus dados ficam salvos na sua conta e aparecem em qualquer aparelho em que você entrar.':'Atenção: neste modo os dados ficam salvos só neste navegador.';
  const P=S.perfil;
  $('#g-create').hidden=!!P?.hash;$('#g-login').hidden=!P?.hash;$('#g-reset').hidden=true;
@@ -614,7 +638,7 @@ $('#b-out').onclick=()=>{drawer(false);sess.set(null);gate()};
 async function codeFor(u){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fmv-ativa-2026|'+String(u||'').trim().toLowerCase()));const x=[...new Uint8Array(h)].slice(0,5).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();return x.slice(0,5)+'-'+x.slice(5)}
 function diasRest(){const t=Date.parse(S.perfil?.teste||S.perfil?.criado||'');if(!t)return TESTE_DIAS;return TESTE_DIAS-Math.floor((Date.now()-t)/864e5)}
 function trialUI(){const on=TRIAL&&!S.perfil?.ativado;$('#b-ativ').hidden=!on;const r=diasRest();$('#trial').hidden=!on||r<1;if(on&&r>0)$('#trial').textContent=r===1?'Teste grátis: último dia. Depois disso será preciso um código de ativação.':`Teste grátis: faltam ${r} dias.`}
-function lock(){$('#gate').hidden=false;$('#app').hidden=true;for(const f of['#g-create','#g-login','#g-reset'])$(f).hidden=true;$('#g-lock').hidden=false;$('#g-lu').textContent=S.perfil?.usuario||'';$('#g-bkp').hidden=!WEB;$('#g-contato').textContent=CONTATO?'Contato: '+CONTATO:'Fale com quem te enviou o aplicativo.';setTimeout(()=>$('#g-code').focus(),50)}
+function lock(){$('#gate').hidden=false;$('#app').hidden=true;$('#tut').hidden=true;$('#gmain').hidden=false;for(const f of['#g-create','#g-login','#g-reset'])$(f).hidden=true;$('#g-lock').hidden=false;$('#g-lu').textContent=S.perfil?.usuario||'';$('#g-bkp').hidden=!WEB;$('#g-contato').textContent=CONTATO?'Contato: '+CONTATO:'Fale com quem te enviou o aplicativo.';setTimeout(()=>$('#g-code').focus(),50)}
 $('#g-lock').addEventListener('submit',async e=>{e.preventDefault();const er=$('#g-err3');er.textContent='';const ok=(await codeFor(S.perfil.usuario)).replace(/\W/g,'');if($('#g-code').value.toUpperCase().replace(/\W/g,'')===ok){S.perfil.ativado=new Date().toISOString();await putPerfil();$('#g-lock').hidden=true;$('#g-code').value='';enter();toast('Aplicativo ativado. Obrigado!')}else er.textContent='Código inválido. Confira e tente de novo.'});
 $('#b-ativ').onclick=()=>{drawer(false);lock()};
 function enter(){if(TRIAL&&S.perfil&&!S.perfil.teste&&!S.perfil.ativado){S.perfil.teste=S.perfil.criado||new Date().toISOString();putPerfil().catch(()=>{})}
