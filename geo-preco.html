@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Geolocalização de preço — Imartec</title>
+<title>Geolocalização de preço — Inmartech</title>
 <meta name="theme-color" content="#061019">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -140,7 +140,7 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
  <a class="back" href="./" aria-label="Voltar ao aplicativo">‹</a>
  <div class="brand">
   <span class="flake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></span>
-  <div><b>IMARTEC</b><span>Geolocalização de preço</span></div>
+  <div><b>INMARTECH</b><span>Geolocalização de preço</span></div>
  </div>
  <button class="tbtn" id="b-csv" title="Baixar tabela de preços (Excel)">⇩<span class="t"> Tabela</span></button>
  <button class="tbtn" id="b-more" title="Passar valores para outro aparelho" aria-haspopup="dialog">⋯<span class="t"> Valores</span></button>
@@ -217,8 +217,8 @@ for(const r of Object.values(REG)){const h=r.polo===BASE.id?BASE:byId[r.polo];r.
 const regsDoPolo=pid=>Object.values(REG).filter(r=>r.polo===pid);
 
 /* ---------- valores (só o que for digitado) ---------- */
-const KEY='imartec-geo-precos-v2';
-let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
+const KEY='inmartech-geo-precos-v2';
+let D;try{D=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('imartec-geo-precos-v2'))}catch{}
 D=Object.assign({reg:{},cid:{}},D||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
 const vReg=(rid,k)=>D.reg[rid]?.[k]??null;
@@ -266,7 +266,7 @@ function draw(){crumbs();layer.clearLayers();const B=$('#body');
   fit(ps.map(c=>[c.la,c.lo]),8);return}
  /* Curitiba: três opções */
  if(!S.reg){const rs=regsDoPolo(S.polo);
-  B.innerHTML=`<h1>Curitiba</h1><p class="hint">Base da Imartec. Escolha a região:</p>`+
+  B.innerHTML=`<h1>Curitiba</h1><p class="hint">Base da Inmartech. Escolha a região:</p>`+
    rs.map(r=>`<button class="it" data-reg="${esc(r.id)}"><span class="dot" style="background:${r.cor};box-shadow:0 0 10px ${r.cor}"></span><span class="nm"><b>${esc(r.nome)}</b><small>${esc(r.sub)} · ${r.cid.length} cidades</small></span>${vals(vReg(r.id,'frete'),vReg(r.id,'desl'))}</button>`).join('');
   const pts=[];rs.forEach(r=>r.cid.forEach(id=>{const c=byId[id];pts.push([c.la,c.lo]);if(id===BASE.id)return;tip(L.marker([c.la,c.lo],{icon:ico('',r.cor)}),c.n+' · '+r.nome).on('click',()=>go({reg:r.id,cid:id})).addTo(layer)}));
   tip(L.marker([BASE.la,BASE.lo],{icon:ico('p'),zIndexOffset:2000}),'Curitiba',true).addTo(layer);
@@ -319,17 +319,17 @@ $('#grab').onclick=()=>$('#panel').classList.toggle('min');
 /* tabela para Excel */
 $('#b-csv').onclick=()=>{const rows=[['Estado','Metrópole','Região','Cidade','Km de Curitiba','Frete (R$)','Deslocamento (R$)','Total (R$)']];
  for(const r of Object.values(REG))for(const id of r.cid){const c=byId[id],f=vCid(id,'frete').v,d=vCid(id,'desl').v;rows.push([r.uf,cityName(r.polo),r.nome,c.n,id===BASE.id?0:kmRoad(BASE,c),fmtIn(f),fmtIn(d),f==null&&d==null?'':fmtIn((f||0)+(d||0))])}
- baixa('\ufeff'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')).join('\r\n'),'text/csv','imartec-precos-por-regiao.csv')};
+ baixa('\ufeff'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')).join('\r\n'),'text/csv','inmartech-precos-por-regiao.csv')};
 function baixa(txt,type,nome){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
 /* passar valores entre aparelhos */
 $('#b-more').onclick=()=>$('#dv').showModal();
-$('#v-exp').onclick=()=>{baixa(JSON.stringify({imartec:'geo-precos',v:2,...D}),'application/json','imartec-valores-'+new Date().toISOString().slice(0,10)+'.json');toast('Arquivo salvo')};
+$('#v-exp').onclick=()=>{baixa(JSON.stringify({inmartech:'geo-precos',v:2,...D}),'application/json','inmartech-valores-'+new Date().toISOString().slice(0,10)+'.json');toast('Arquivo salvo')};
 $('#v-imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const j=JSON.parse(await f.text());if(j.imartec!=='geo-precos')throw 0;
+ try{const j=JSON.parse(await f.text());if((j.inmartech||j.imartec)!=='geo-precos')throw 0;
   const ok=(o)=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>v&&typeof v==='object').map(([k,v])=>[k,{...(num(v.frete)!=null&&{frete:num(v.frete)}),...(num(v.desl)!=null&&{desl:num(v.desl)})}]));
   if(!confirm('Trocar os valores deste aparelho pelos do arquivo?'))return;
-  D={reg:ok(j.reg),cid:ok(j.cid)};save();$('#dv').close();draw();toast('Valores carregados')}catch{toast('Esse arquivo não é de valores da Imartec')}};
+  D={reg:ok(j.reg),cid:ok(j.cid)};save();$('#dv').close();draw();toast('Valores carregados')}catch{toast('Esse arquivo não é de valores da Inmartech')}};
 $('#v-zera').onclick=()=>{if(!confirm('Apagar todos os valores de frete e deslocamento deste aparelho?'))return;D={reg:{},cid:{}};save();$('#dv').close();draw();toast('Valores apagados')};
 
 draw();
