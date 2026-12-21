@@ -142,8 +142,8 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
   <span class="flake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></span>
   <div><b>IMARTEC</b><span>Geolocalização de preço</span></div>
  </div>
- <button class="tbtn" id="b-par" title="Parâmetros de cálculo">⚙<span class="t"> Parâmetros</span></button>
- <button class="tbtn" id="b-csv" title="Baixar tabela de preços">⇩<span class="t"> Tabela</span></button>
+ <button class="tbtn" id="b-csv" title="Baixar tabela de preços (Excel)">⇩<span class="t"> Tabela</span></button>
+ <button class="tbtn" id="b-more" title="Passar valores para outro aparelho" aria-haspopup="dialog">⋯<span class="t"> Valores</span></button>
 </header>
 
 <aside class="panel" id="panel" aria-label="Menu de regiões">
@@ -152,170 +152,185 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
  <div class="body" id="body"></div>
 </aside>
 
-<dialog id="dp">
- <form method="dialog" id="fp">
-  <h1 style="font-size:20px">Parâmetros de cálculo</h1>
-  <p class="hint">Opcional. Com um valor por km rodado (a partir de Curitiba), o painel sugere preço para as regiões que ainda estão sem valor. Os valores que você digitar nas regiões e cidades sempre valem mais que a sugestão.</p>
-  <label>Frete — R$ por km<div class="money"><span>R$</span><input id="p-fkm" inputmode="decimal" placeholder="0,00"></div></label>
-  <label>Deslocamento da equipe — R$ por km<div class="money"><span>R$</span><input id="p-dkm" inputmode="decimal" placeholder="0,00"></div></label>
-  <label>Valor mínimo por serviço (frete e deslocamento)<div class="money"><span>R$</span><input id="p-min" inputmode="decimal" placeholder="0,00"></div></label>
-  <div class="row">
-   <button class="gh" type="button" id="p-zera" style="margin-right:auto;color:#ff8a8a">Apagar todos os valores</button>
-   <button class="gh" value="cancel">Cancelar</button>
-   <button class="pri" value="ok" id="p-ok">Salvar</button>
-  </div>
+<dialog id="dv">
+ <form method="dialog">
+  <h1 style="font-size:20px">Passar valores para outro aparelho</h1>
+  <p class="hint">Os valores ficam guardados neste aparelho. Para o Wellington ter os mesmos valores, salve o arquivo aqui, mande para ele (WhatsApp, e-mail) e ele toca em "Carregar arquivo" no aparelho dele.</p>
+  <button class="pri" type="button" id="v-exp">Salvar arquivo de valores</button>
+  <label class="gh" style="display:grid;place-items:center;cursor:pointer;color:var(--ink)">Carregar arquivo<input type="file" id="v-imp" accept="application/json,.json" hidden></label>
+  <div class="row"><button class="gh" type="button" id="v-zera" style="margin-right:auto;color:#ff8a8a">Apagar todos os valores</button><button class="gh" value="x">Fechar</button></div>
  </form>
 </dialog>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
-/* ---------- dados: cidades (lat, lon) ---------- */
+/* ---------- cidades (estado, nome, lat, lon) ---------- */
 const UFS={PR:'Paraná',SC:'Santa Catarina'};
 const C=[
-// Paraná — Curitiba e região metropolitana
 ['PR','Curitiba',-25.4284,-49.2733],['PR','São José dos Pinhais',-25.5302,-49.2064],['PR','Colombo',-25.2917,-49.2242],['PR','Almirante Tamandaré',-25.3249,-49.31],['PR','Pinhais',-25.4448,-49.1926],['PR','Araucária',-25.5927,-49.41],['PR','Campo Largo',-25.4597,-49.5277],['PR','Fazenda Rio Grande',-25.662,-49.3073],['PR','Piraquara',-25.4419,-49.0628],['PR','Campina Grande do Sul',-25.3046,-49.0553],['PR','Quatro Barras',-25.3656,-49.077],['PR','Campo Magro',-25.3687,-49.4501],['PR','Rio Branco do Sul',-25.1897,-49.3141],['PR','Mandirituba',-25.777,-49.3256],['PR','Balsa Nova',-25.5804,-49.6323],['PR','Contenda',-25.6788,-49.535],
-// Paraná — litoral e sul
-['PR','Paranaguá',-25.5205,-48.5095],['PR','Antonina',-25.4286,-48.7118],['PR','Matinhos',-25.8174,-48.5428],['PR','Guaratuba',-25.8817,-48.5752],['PR','Pontal do Paraná',-25.6733,-48.5111],['PR','Lapa',-25.7671,-49.7168],['PR','Rio Negro',-26.1,-49.7978],['PR','São Mateus do Sul',-25.8677,-50.3842],
-// Campos Gerais
-['PR','Ponta Grossa',-25.0916,-50.1668],['PR','Castro',-24.7891,-50.0119],['PR','Carambeí',-24.9177,-50.0985],['PR','Palmeira',-25.4296,-50.006],['PR','Telêmaco Borba',-24.3245,-50.6176],['PR','Tibagi',-24.5153,-50.4176],['PR','Irati',-25.4673,-50.6511],['PR','Piraí do Sul',-24.5262,-49.9493],['PR','Jaguariaíva',-24.2439,-49.7066],['PR','Prudentópolis',-25.2122,-50.9779],
-// Centro-sul e sudoeste
+['PR','Paranaguá',-25.5205,-48.5095],['PR','Antonina',-25.4286,-48.7118],['PR','Morretes',-25.4744,-48.8345],['PR','Matinhos',-25.8174,-48.5428],['PR','Guaratuba',-25.8817,-48.5752],['PR','Pontal do Paraná',-25.6733,-48.5111],['PR','Guaraqueçaba',-25.3071,-48.3206],
+['PR','Ponta Grossa',-25.0916,-50.1668],['PR','Castro',-24.7891,-50.0119],['PR','Carambeí',-24.9177,-50.0985],['PR','Palmeira',-25.4296,-50.006],['PR','Lapa',-25.7671,-49.7168],['PR','Rio Negro',-26.1,-49.7978],['PR','São Mateus do Sul',-25.8677,-50.3842],['PR','Irati',-25.4673,-50.6511],['PR','Piraí do Sul',-24.5262,-49.9493],['PR','Jaguariaíva',-24.2439,-49.7066],['PR','Tibagi',-24.5153,-50.4176],['PR','Telêmaco Borba',-24.3245,-50.6176],['PR','Prudentópolis',-25.2122,-50.9779],
 ['PR','Guarapuava',-25.3902,-51.4623],['PR','Pitanga',-24.7572,-51.7596],['PR','União da Vitória',-26.2273,-51.0873],['PR','Laranjeiras do Sul',-25.4077,-52.4109],['PR','Palmas',-26.4842,-51.9906],['PR','Pato Branco',-26.2295,-52.6716],['PR','Francisco Beltrão',-26.0817,-53.0535],['PR','Dois Vizinhos',-25.7333,-53.0573],['PR','Coronel Vivida',-25.9797,-52.5678],['PR','Realeza',-25.7711,-53.5326],['PR','Ampére',-25.9152,-53.4729],['PR','Santo Antônio do Sudoeste',-26.0737,-53.7251],['PR','Capanema',-25.6691,-53.8055],
-// Oeste
-['PR','Cascavel',-24.9555,-53.4552],['PR','Toledo',-24.7246,-53.7412],['PR','Medianeira',-25.2954,-54.0939],['PR','Marechal Cândido Rondon',-24.556,-54.0567],['PR','Corbélia',-24.7971,-53.3066],['PR','Assis Chateaubriand',-24.4168,-53.5213],['PR','Palotina',-24.2868,-53.8404],['PR','Guaíra',-24.085,-54.2573],['PR','Foz do Iguaçu',-25.5163,-54.5854],['PR','Santa Terezinha de Itaipu',-25.4391,-54.4002],['PR','São Miguel do Iguaçu',-25.3492,-54.2405],['PR','Matelândia',-25.2406,-53.9963],
-// Noroeste e norte
-['PR','Umuarama',-23.7656,-53.3201],['PR','Campo Mourão',-24.0463,-52.378],['PR','Goioerê',-24.1835,-53.0248],['PR','Cianorte',-23.6599,-52.6054],['PR','Maringá',-23.4205,-51.9333],['PR','Sarandi',-23.4441,-51.8738],['PR','Paiçandu',-23.4575,-52.0485],['PR','Mandaguari',-23.5446,-51.671],['PR','Marialva',-23.4843,-51.7928],['PR','Paranavaí',-23.0816,-52.4617],['PR','Apucarana',-23.5508,-51.4609],['PR','Arapongas',-23.4153,-51.4259],['PR','Londrina',-23.3045,-51.1696],['PR','Cambé',-23.2766,-51.2798],['PR','Rolândia',-23.3101,-51.3659],['PR','Ibiporã',-23.2659,-51.0522],['PR','Assaí',-23.3697,-50.8459],['PR','Cornélio Procópio',-23.1814,-50.6498],['PR','Bandeirantes',-23.1078,-50.3679],['PR','Santo Antônio da Platina',-23.2959,-50.0815],['PR','Jacarezinho',-23.1591,-49.9739],['PR','Wenceslau Braz',-23.8742,-49.8032],['PR','Ivaiporã',-24.2485,-51.6848],
-// Santa Catarina
+['PR','Cascavel',-24.9555,-53.4552],['PR','Toledo',-24.7246,-53.7412],['PR','Marechal Cândido Rondon',-24.556,-54.0567],['PR','Corbélia',-24.7971,-53.3066],['PR','Assis Chateaubriand',-24.4168,-53.5213],['PR','Palotina',-24.2868,-53.8404],['PR','Guaíra',-24.085,-54.2573],['PR','Goioerê',-24.1835,-53.0248],
+['PR','Foz do Iguaçu',-25.5163,-54.5854],['PR','Santa Terezinha de Itaipu',-25.4391,-54.4002],['PR','São Miguel do Iguaçu',-25.3492,-54.2405],['PR','Medianeira',-25.2954,-54.0939],['PR','Matelândia',-25.2406,-53.9963],['PR','Itaipulândia',-25.1366,-54.3001],
+['PR','Maringá',-23.4205,-51.9333],['PR','Sarandi',-23.4441,-51.8738],['PR','Paiçandu',-23.4575,-52.0485],['PR','Mandaguari',-23.5446,-51.671],['PR','Marialva',-23.4843,-51.7928],['PR','Paranavaí',-23.0816,-52.4617],['PR','Cianorte',-23.6599,-52.6054],['PR','Campo Mourão',-24.0463,-52.378],['PR','Umuarama',-23.7656,-53.3201],['PR','Ivaiporã',-24.2485,-51.6848],
+['PR','Londrina',-23.3045,-51.1696],['PR','Cambé',-23.2766,-51.2798],['PR','Rolândia',-23.3101,-51.3659],['PR','Ibiporã',-23.2659,-51.0522],['PR','Apucarana',-23.5508,-51.4609],['PR','Arapongas',-23.4153,-51.4259],['PR','Assaí',-23.3697,-50.8459],['PR','Cornélio Procópio',-23.1814,-50.6498],['PR','Bandeirantes',-23.1078,-50.3679],['PR','Santo Antônio da Platina',-23.2959,-50.0815],['PR','Jacarezinho',-23.1591,-49.9739],['PR','Wenceslau Braz',-23.8742,-49.8032],
 ['SC','Florianópolis',-27.5954,-48.548],['SC','São José',-27.6136,-48.6366],['SC','Palhoça',-27.6455,-48.6697],['SC','Biguaçu',-27.4942,-48.6598],['SC','Tijucas',-27.2354,-48.6322],['SC','Itajaí',-26.9101,-48.6705],['SC','Balneário Camboriú',-26.9906,-48.6348],['SC','Brusque',-27.0977,-48.9107],['SC','Blumenau',-26.9194,-49.0661],['SC','Gaspar',-26.9336,-48.9534],['SC','Indaial',-26.8978,-49.2317],['SC','Pomerode',-26.7384,-49.1785],['SC','Rio do Sul',-27.2156,-49.643],['SC','Joinville',-26.3045,-48.8487],['SC','Jaraguá do Sul',-26.4851,-49.0713],['SC','São Bento do Sul',-26.2495,-49.3831],['SC','Mafra',-26.1115,-49.8086],['SC','São Francisco do Sul',-26.2433,-48.638],['SC','Araquari',-26.3754,-48.7188],['SC','Barra Velha',-26.637,-48.6933],['SC','Canoinhas',-26.1766,-50.39],['SC','Lages',-27.815,-50.3259],['SC','Curitibanos',-27.2824,-50.5816],['SC','São Joaquim',-28.2939,-49.9318],['SC','Campos Novos',-27.4013,-51.2276],['SC','Criciúma',-28.6775,-49.3697],['SC','Tubarão',-28.4713,-49.0144],['SC','Laguna',-28.4843,-48.7772],['SC','Araranguá',-28.9356,-49.4918],['SC','Içara',-28.7132,-49.3087],['SC','Imbituba',-28.2284,-48.6659],['SC','Chapecó',-27.1004,-52.6152],['SC','Xanxerê',-26.8747,-52.4036],['SC','Xaxim',-26.9617,-52.5348],['SC','Pinhalzinho',-26.8495,-52.9913],['SC','Concórdia',-27.2335,-52.0278],['SC','São Miguel do Oeste',-26.7242,-53.5163],['SC','Joaçaba',-27.1721,-51.5108],['SC','Videira',-27.0086,-51.1543],['SC','Caçador',-26.7757,-51.015]
 ].map(([uf,n,la,lo])=>({id:uf+':'+n,uf,n,la,lo}));
 const byId=Object.fromEntries(C.map(c=>[c.id,c]));
-/* polos (cidades principais) e raio padrão em km */
-const POLOS={PR:[['Curitiba',45,'Região metropolitana'],['Ponta Grossa',300],['Guarapuava',300],['Londrina',300],['Maringá',300],['Cascavel',300],['Foz do Iguaçu',300],['Pato Branco',300],['Francisco Beltrão',300],['Campo Mourão',300],['Umuarama',300],['Paranaguá',80,'Litoral']],
- SC:[['Joinville',300],['Florianópolis',300],['Blumenau',300],['Chapecó',300],['Lages',300],['Criciúma',300],['Joaçaba',300]]};
+
+/* metrópoles (cidades principais) */
+const POLOS={PR:['Curitiba','Londrina','Maringá','Cascavel','Foz do Iguaçu','Pato Branco'],SC:['Joinville','Florianópolis','Blumenau','Chapecó','Lages','Criciúma','Joaçaba']};
+/* Curitiba abre três opções */
+const CWB_GR=[
+ {k:'metro',n:'Região metropolitana',d:'Curitiba e as cidades coladas nela',cor:'#5fd4ff',
+  lista:['Curitiba','São José dos Pinhais','Colombo','Almirante Tamandaré','Pinhais','Araucária','Campo Largo','Fazenda Rio Grande','Piraquara','Campina Grande do Sul','Quatro Barras','Campo Magro','Rio Branco do Sul','Mandirituba','Balsa Nova','Contenda']},
+ {k:'prox',n:'Cidades próximas',d:'Ponta Grossa, Castro, Jaguariaíva, Lapa…',cor:'#9be8ff'},
+ {k:'lit',n:'Litoral do Paraná',d:'Paranaguá, Guaratuba, Matinhos…',cor:'#43e0a8',
+  lista:['Paranaguá','Antonina','Morretes','Matinhos','Guaratuba','Pontal do Paraná','Guaraqueçaba']}];
 const BASE=byId['PR:Curitiba'];
 
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const R=6371,rad=x=>x*Math.PI/180;
-function dist(a,b){const dLa=rad(b.la-a.la),dLo=rad(b.lo-a.lo),h=Math.sin(dLa/2)**2+Math.cos(rad(a.la))*Math.cos(rad(b.la))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-const ROAD=1.25; // estrada costuma ser ~25% maior que a linha reta
-const kmRoad=(a,b)=>Math.round(dist(a,b)*ROAD);
+const rad=x=>x*Math.PI/180;
+function dist(a,b){const dLa=rad(b.la-a.la),dLo=rad(b.lo-a.lo),h=Math.sin(dLa/2)**2+Math.cos(rad(a.la))*Math.cos(rad(b.la))*Math.sin(dLo/2)**2;return 2*6371*Math.asin(Math.sqrt(h))}
+const kmRoad=(a,b)=>Math.round(dist(a,b)*1.25); // estrada ≈ linha reta + 25%
 const brl=v=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:v%1?2:0});
-const num=s=>{s=String(s||'').trim().replace(/[^\d,.-]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isNaN(v)?null:v};
+const num=s=>{s=String(s??'').trim().replace(/[^\d,.-]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isNaN(v)?null:v};
 const fmtIn=v=>v==null?'':v.toLocaleString('pt-BR',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
-/* ---------- valores salvos ---------- */
-const KEY='imartec-geo-precos-v1';
+/* ---------- regiões: cada cidade vai para a metrópole mais perto (no mesmo estado) ---------- */
+const REG={}; // id da região -> {id,uf,polo,nome,sub,cor,cid:[...]}
+for(const uf in POLOS)for(const p of POLOS[uf]){const pid=uf+':'+p;
+ if(pid===BASE.id)CWB_GR.forEach(g=>REG[pid+'#'+g.k]={id:pid+'#'+g.k,uf,polo:pid,nome:g.n,sub:g.d,cor:g.cor,cid:[]});
+ else REG[pid]={id:pid,uf,polo:pid,nome:'Região de '+p,cor:'#5fd4ff',cid:[pid]}}
+const regDe={};
+for(const c of C){let rid;
+ const g=CWB_GR.find(g=>g.lista?.includes(c.n)&&c.uf==='PR');
+ if(g)rid=BASE.id+'#'+g.k;
+ else{const near=POLOS[c.uf].map(p=>byId[c.uf+':'+p]).sort((a,b)=>dist(a,c)-dist(b,c))[0];rid=near.id===BASE.id?BASE.id+'#prox':near.id}
+ if(!REG[rid].cid.includes(c.id))REG[rid].cid.push(c.id);regDe[c.id]=rid}
+for(const r of Object.values(REG)){const h=r.polo===BASE.id?BASE:byId[r.polo];r.cid.sort((a,b)=>a===r.polo?-1:b===r.polo?1:dist(h,byId[a])-dist(h,byId[b]))}
+const regsDoPolo=pid=>Object.values(REG).filter(r=>r.polo===pid);
+
+/* ---------- valores (só o que for digitado) ---------- */
+const KEY='imartec-geo-precos-v2';
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch{}
-D=Object.assign({polo:{},cid:{},par:{}},D||{});
+D=Object.assign({reg:{},cid:{}},D||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
-const poloInfo=(uf,n)=>{const p=POLOS[uf].find(x=>x[0]===n);return{id:uf+':'+n,c:byId[uf+':'+n],raioPad:p[1],tag:p[2]||''}};
-const raio=id=>D.polo[id]?.raio??poloInfo(...id.split(':')).raioPad;
-function sugere(kind,c){const r=num(D.par[kind==='frete'?'fkm':'dkm']);if(!r)return null;const m=num(D.par.min)||0;return Math.max(m,Math.round(kmRoad(BASE,c)*r/10)*10)}
-/* valor do polo: digitado > sugestão por km */
-function vPolo(id,kind){const v=D.polo[id]?.[kind];if(v!=null)return{v,src:'polo'};const s=sugere(kind,byId[id]);return s!=null?{v:s,src:'sug'}:{v:null,src:'none'}}
-/* valor da cidade dentro de um polo: digitado na cidade > valor do polo */
-function vCid(cid,pid,kind){const v=D.cid[cid]?.[kind];if(v!=null)return{v,src:'cid'};const p=vPolo(pid,kind);return{...p,src:p.src==='none'?'none':p.src==='sug'?'sug':'polo'}}
+const vReg=(rid,k)=>D.reg[rid]?.[k]??null;
+function vCid(cid,k){const own=D.cid[cid]?.[k];if(own!=null)return{v:own,src:'cid'};const r=vReg(regDe[cid],k);return{v:r,src:r==null?'none':'reg'}}
 
 /* ---------- mapa ---------- */
-const map=L.map('map',{zoomControl:false,attributionControl:true,minZoom:5,maxZoom:13}).setView([-25.6,-51],7);
+const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:14}).setView([-25.6,-51],7);
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
 const layer=L.layerGroup().addTo(map);
-const ico=(cls)=>L.divIcon({className:'',html:`<div class="mk ${cls}"></div>`,iconSize:[22,22],iconAnchor:[11,11]});
+const ico=(cls,cor)=>L.divIcon({className:'',html:`<div class="mk ${cls}"${cor?` style="background:${cor};box-shadow:0 0 0 4px ${cor}33,0 0 16px ${cor}"`:''}></div>`,iconSize:[22,22],iconAnchor:[11,11]});
 const isMobile=()=>matchMedia('(max-width:760px)').matches;
-function pad(){return isMobile()?{paddingTopLeft:[20,80],paddingBottomRight:[20,innerHeight*.58]}:{paddingTopLeft:[420,90],paddingBottomRight:[40,40]}}
+const pad=()=>isMobile()?{paddingTopLeft:[24,90],paddingBottomRight:[24,innerHeight*.58]}:{paddingTopLeft:[430,100],paddingBottomRight:[50,50]};
+const tip=(m,n,perm)=>m.bindTooltip(n,{permanent:!!perm,className:'lb',direction:'top',offset:[0,-10]});
+const fit=(pts,max)=>map.flyToBounds(pts.length>1?pts:L.latLng(pts[0]).toBounds(30000),{...pad(),maxZoom:max||11,duration:.8});
 
-/* ---------- navegação ---------- */
-let S={uf:null,polo:null,cid:null,q:''};
+/* ---------- navegação: estado › metrópole › (opção de Curitiba) › cidade ---------- */
+let S={uf:null,polo:null,reg:null,cid:null,q:''};
 function go(n){Object.assign(S,n);if(!('q' in n))S.q='';draw();$('#body').scrollTop=0;if(isMobile())$('#panel').classList.remove('min')}
-
-function crumbs(){const p=[];p.push(S.uf?`<button data-go="root">Sul</button>`:'<b>Sul</b>');
- if(S.uf){p.push('<i>›</i>');p.push(S.polo?`<button data-go="uf">${UFS[S.uf]}</button>`:`<b>${UFS[S.uf]}</b>`)}
- if(S.polo){p.push('<i>›</i>');const n=S.polo.split(':')[1];p.push(S.cid?`<button data-go="polo">${esc(n)}</button>`:`<b>${esc(n)}</b>`)}
- if(S.cid){p.push('<i>›</i>');p.push(`<b>${esc(byId[S.cid].n)}</b>`)}
- $('#crumbs').innerHTML=p.join('')}
-$('#crumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;go(g==='root'?{uf:null,polo:null,cid:null}:g==='uf'?{polo:null,cid:null}:{cid:null})};
+const cityName=id=>byId[id].n;
+function crumbs(){const p=[],sep='<i>›</i>',lv=[['root','Sul'],S.uf&&['uf',UFS[S.uf]],S.polo&&['polo',cityName(S.polo)],S.reg&&S.polo===BASE.id&&['reg',REG[S.reg].nome],S.cid&&['cid',cityName(S.cid)]].filter(Boolean);
+ lv.forEach(([k,n],i)=>{if(i)p.push(sep);p.push(i===lv.length-1?`<b>${esc(n)}</b>`:`<button data-go="${k}">${esc(n)}</button>`)});$('#crumbs').innerHTML=p.join('')}
+$('#crumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+ go(g==='root'?{uf:null,polo:null,reg:null,cid:null}:g==='uf'?{polo:null,reg:null,cid:null}:g==='polo'?{reg:S.polo===BASE.id?null:S.reg,cid:null}:{cid:null})};
+function back(){if(S.cid)go({cid:null});else if(S.reg&&S.polo===BASE.id)go({reg:null});else if(S.polo)go({polo:null,reg:null});else if(S.uf)go({uf:null})}
 
 const vals=(f,d)=>`<span class="vv">Frete <b class="mono" style="display:inline">${brl(f)}</b><br>Desl. <b class="mono" style="display:inline">${brl(d)}</b></span>`;
-function cidadesDoPolo(pid){const pc=byId[pid],r=raio(pid);return C.filter(c=>c.id!==pid&&dist(pc,c)<=r).map(c=>({c,d:kmRoad(pc,c)})).sort((a,b)=>a.d-b.d)}
+const IC_F='<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>';
+const IC_D='<circle cx="9" cy="7" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>';
+
+function abrePolo(pid){const rs=regsDoPolo(pid);go({polo:pid,reg:rs.length===1?rs[0].id:null,cid:null})}
 
 function draw(){crumbs();layer.clearLayers();const B=$('#body');
- /* nível 0: estados */
+ /* estados */
  if(!S.uf){
-  B.innerHTML=`<h1>Escolha o estado</h1><p class="hint">Toque no estado para ver as cidades principais (polos). Base de saída: Curitiba.</p>`+
-   Object.entries(UFS).map(([uf,n])=>`<button class="it uf" data-uf="${uf}"><span class="sg">${uf}</span><span class="nm"><b>${n}</b><small>${POLOS[uf].length} polos · ${C.filter(c=>c.uf===uf).length} cidades</small></span><span class="chev">›</span></button>`).join('');
-  for(const uf in POLOS)for(const [n] of POLOS[uf]){const c=byId[uf+':'+n];L.marker([c.la,c.lo],{icon:ico('p')}).bindTooltip(n,{className:'lb',direction:'top',offset:[0,-10]}).on('click',()=>go({uf,polo:c.id,cid:null})).addTo(layer)}
-  map.flyToBounds(C.map(c=>[c.la,c.lo]),{...pad(),duration:.8});return}
- /* nível 1: polos do estado */
- if(!S.polo){const ps=POLOS[S.uf].map(([n])=>poloInfo(S.uf,n));
-  B.innerHTML=`<h1>${UFS[S.uf]}</h1><p class="hint">Cidades principais. Toque para abrir a região e ver frete e deslocamento.</p>`+
-   ps.map(p=>`<button class="it" data-polo="${esc(p.id)}"><span class="dot p"></span><span class="nm"><b>${esc(p.c.n)}</b><small>${p.tag?esc(p.tag)+' · ':''}${p.c.id===BASE.id?'base':kmRoad(BASE,p.c)+' km de Curitiba'}</small></span>${vals(vPolo(p.id,'frete').v,vPolo(p.id,'desl').v)}</button>`).join('');
-  ps.forEach(p=>L.marker([p.c.la,p.c.lo],{icon:ico('p')}).bindTooltip(p.c.n,{permanent:true,className:'lb',direction:'top',offset:[0,-12]}).on('click',()=>go({polo:p.id,cid:null})).addTo(layer));
-  map.flyToBounds(ps.map(p=>[p.c.la,p.c.lo]),{...pad(),duration:.8});return}
- /* nível 2 e 3: região do polo */
- const P=byId[S.polo],r=raio(S.polo),list=cidadesDoPolo(S.polo);
- L.circle([P.la,P.lo],{radius:r*1000,color:'#5fd4ff',weight:1,opacity:.6,fillColor:'#2b7bff',fillOpacity:.06,dashArray:'4 6',interactive:false}).addTo(layer);
- list.forEach(({c})=>{const on=c.id===S.cid;L.polyline([[P.la,P.lo],[c.la,c.lo]],{color:on?'#ffb454':'#5fd4ff',weight:on?2:1,opacity:on?.9:.18,interactive:false}).addTo(layer);
-  L.marker([c.la,c.lo],{icon:ico(on?'on':''),zIndexOffset:on?1000:0}).bindTooltip(c.n,{className:'lb',direction:'top',offset:[0,-8],permanent:on||list.length<=16}).on('click',()=>go({cid:c.id})).addTo(layer)});
- L.marker([P.la,P.lo],{icon:ico(S.cid===S.polo?'p on':'p'),zIndexOffset:2000}).bindTooltip(P.n,{permanent:true,className:'lb',direction:'top',offset:[0,-12]}).on('click',()=>go({cid:S.polo})).addTo(layer);
- if(S.cid){cidade(B,byId[S.cid]);const c=byId[S.cid];map.flyToBounds([[P.la,P.lo],[c.la,c.lo]],{...pad(),maxZoom:10,duration:.8});return}
- const pi=poloInfo(...S.polo.split(':'));
- B.innerHTML=`<div><h1>Região de ${esc(P.n)}</h1><p class="hint">${P.id===BASE.id?'Base da Imartec':`${kmRoad(BASE,P)} km de Curitiba (estimado por estrada)`}. Valor da região vale para todas as cidades dela, até você mudar uma cidade.</p></div>
-  <h2>Valor da região</h2>${precos(S.polo,null)}
-  <div class="rad"><div><span>Raio da região</span><b class="mono" id="r-v">${r} km</b></div><input type="range" id="r-in" min="20" max="400" step="5" value="${r}" aria-label="Raio da região em km"></div>
-  <h2>${list.length+1} cidades na região</h2>
-  ${list.length>8?`<div class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Buscar cidade" value="${esc(S.q)}" aria-label="Buscar cidade"></div>`:''}
+  B.innerHTML=`<h1>Escolha o estado</h1><p class="hint">Saída sempre de Curitiba. Toque no estado para ver as metrópoles.</p>`+
+   Object.entries(UFS).map(([uf,n])=>`<button class="it uf" data-uf="${uf}"><span class="sg">${uf}</span><span class="nm"><b>${n}</b><small>${POLOS[uf].length} metrópoles · ${C.filter(c=>c.uf===uf).length} cidades</small></span><span class="chev">›</span></button>`).join('');
+  for(const uf in POLOS)for(const n of POLOS[uf]){const c=byId[uf+':'+n];tip(L.marker([c.la,c.lo],{icon:ico('p')}),n).on('click',()=>{S.uf=uf;abrePolo(c.id)}).addTo(layer)}
+  fit(C.map(c=>[c.la,c.lo]),7);return}
+ /* metrópoles do estado */
+ if(!S.polo){const ps=POLOS[S.uf].map(n=>byId[S.uf+':'+n]);
+  B.innerHTML=`<h1>${UFS[S.uf]}</h1><p class="hint">Metrópoles. Toque para abrir as cidades ao redor.</p>`+
+   ps.map(c=>{const rs=regsDoPolo(c.id),tot=rs.reduce((s,r)=>s+r.cid.length,0);return `<button class="it" data-polo="${esc(c.id)}"><span class="dot p"></span><span class="nm"><b>${esc(c.n)}</b><small>${c.id===BASE.id?'Base · 3 opções':kmRoad(BASE,c)+' km de Curitiba'} · ${tot} cidades</small></span><span class="chev">›</span></button>`}).join('');
+  ps.forEach(c=>tip(L.marker([c.la,c.lo],{icon:ico('p')}),c.n,true).on('click',()=>abrePolo(c.id)).addTo(layer));
+  fit(ps.map(c=>[c.la,c.lo]),8);return}
+ /* Curitiba: três opções */
+ if(!S.reg){const rs=regsDoPolo(S.polo);
+  B.innerHTML=`<h1>Curitiba</h1><p class="hint">Base da Imartec. Escolha a região:</p>`+
+   rs.map(r=>`<button class="it" data-reg="${esc(r.id)}"><span class="dot" style="background:${r.cor};box-shadow:0 0 10px ${r.cor}"></span><span class="nm"><b>${esc(r.nome)}</b><small>${esc(r.sub)} · ${r.cid.length} cidades</small></span>${vals(vReg(r.id,'frete'),vReg(r.id,'desl'))}</button>`).join('');
+  const pts=[];rs.forEach(r=>r.cid.forEach(id=>{const c=byId[id];pts.push([c.la,c.lo]);if(id===BASE.id)return;tip(L.marker([c.la,c.lo],{icon:ico('',r.cor)}),c.n+' · '+r.nome).on('click',()=>go({reg:r.id,cid:id})).addTo(layer)}));
+  tip(L.marker([BASE.la,BASE.lo],{icon:ico('p'),zIndexOffset:2000}),'Curitiba',true).addTo(layer);
+  fit(pts,9);return}
+ /* região e cidade */
+ const Rg=REG[S.reg],H=byId[Rg.polo];
+ Rg.cid.forEach(id=>{const c=byId[id],on=id===S.cid;if(id!==H.id)L.polyline([[H.la,H.lo],[c.la,c.lo]],{color:on?'#ffb454':Rg.cor,weight:on?2:1,opacity:on?.9:.22,interactive:false}).addTo(layer);
+  tip(L.marker([c.la,c.lo],{icon:ico((id===H.id?'p ':'')+(on?'on':''),id===H.id||on?null:Rg.cor),zIndexOffset:on||id===H.id?1000:0}),c.n,on||id===H.id||Rg.cid.length<=18).on('click',()=>go({cid:id})).addTo(layer)});
+ const fora=!Rg.cid.includes(H.id);if(fora)tip(L.marker([H.la,H.lo],{icon:ico('p'),zIndexOffset:2000}),H.n,true).addTo(layer);
+ if(S.cid){cidade(B,byId[S.cid],Rg);const c=byId[S.cid];fit([[H.la,H.lo],[c.la,c.lo]],11);return}
+ B.innerHTML=`<div><h1>${esc(Rg.nome)}</h1><p class="hint">${H.id===BASE.id?'Saindo de Curitiba':kmRoad(BASE,H)+' km de Curitiba (estimado)'}. O valor da região vale para todas as cidades dela; se precisar, mude uma cidade sozinha.</p></div>
+  <h2>Valor da região</h2>${precos(null)}
+  <h2>${Rg.cid.length} cidades</h2>
+  ${Rg.cid.length>8?`<div class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Buscar cidade" value="${esc(S.q)}" aria-label="Buscar cidade"></div>`:''}
   <div id="lst" style="display:grid;gap:8px"></div>`;
- const lst=()=>{const q=S.q.toLowerCase();$('#lst').innerHTML=[{c:P,d:0},...list].filter(({c})=>!q||c.n.toLowerCase().includes(q)).map(({c,d})=>`<button class="it" data-cid="${esc(c.id)}"><span class="dot${c.id===S.polo?' p':''}"></span><span class="nm"><b>${esc(c.n)}${c.uf!==S.uf?' <small>('+c.uf+')</small>':''}</b><small>${c.id===S.polo?'cidade-polo':d+' km de '+esc(P.n)}</small></span>${vals(vCid(c.id,S.polo,'frete').v,vCid(c.id,S.polo,'desl').v)}</button>`).join('')||'<p class="hint">Nenhuma cidade com esse nome.</p>'};
- lst();
- $('#q')&&($('#q').oninput=e=>{S.q=e.target.value;lst()});
- $('#r-in').oninput=e=>{$('#r-v').textContent=e.target.value+' km'};
- $('#r-in').onchange=e=>{(D.polo[S.polo]??={}).raio=+e.target.value;save();draw()};
- map.flyToBounds(L.latLng(P.la,P.lo).toBounds(r*2000),{...pad(),duration:.8});
+ const lst=()=>{const q=S.q.toLowerCase();$('#lst').innerHTML=Rg.cid.map(id=>byId[id]).filter(c=>!q||c.n.toLowerCase().includes(q)).map(c=>`<button class="it" data-cid="${esc(c.id)}"><span class="dot${c.id===H.id?' p':''}"></span><span class="nm"><b>${esc(c.n)}</b><small>${c.id===H.id?(c.id===BASE.id?'base':'metrópole'):kmRoad(H,c)+' km de '+esc(H.n)}${D.cid[c.id]&&Object.keys(D.cid[c.id]).length?' · valor próprio':''}</small></span>${vals(vCid(c.id,'frete').v,vCid(c.id,'desl').v)}</button>`).join('')||'<p class="hint">Nenhuma cidade com esse nome.</p>'};
+ lst();$('#q')&&($('#q').oninput=e=>{S.q=e.target.value;lst()});
+ fit([...Rg.cid,...(fora?[H.id]:[])].map(id=>[byId[id].la,byId[id].lo]),10);
 }
 
-/* cartões de frete/deslocamento: polo (cid=null) ou cidade */
-function precos(pid,cid){
- const card=(kind)=>{const x=cid?vCid(cid,pid,kind):vPolo(pid,kind);const own=cid?D.cid[cid]?.[kind]:D.polo[pid]?.[kind];
-  const t=kind==='frete'?['Frete','Levar o material até a obra','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>']:['Deslocamento','Mão de obra da equipe','<circle cx="9" cy="7" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>'];
-  const src=x.src==='cid'?'Valor desta cidade':x.src==='polo'?(cid?'Usando o valor da região '+esc(byId[pid].n):'Valor da região'):x.src==='sug'?'Sugestão por km (Parâmetros)':'Ainda sem valor';
-  return `<div class="pc${kind==='desl'?' d':''}"><div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${t[2]}</svg></span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>
-   <div class="val mono${x.v==null?' empty':''}">${x.v==null?'Defina o valor':brl(x.v)}</div>
-   <label class="money"><span>R$</span><input data-k="${kind}" inputmode="decimal" placeholder="${cid?'Valor só para esta cidade':'Valor para toda a região'}" value="${fmtIn(own)}" aria-label="${t[0]} em reais"></label>
-   <div class="src"><span>${src}</span>${own!=null?`<button type="button" data-clr="${kind}">${cid?'Usar valor da região':'Limpar'}</button>`:''}</div></div>`};
- const f=(cid?vCid(cid,pid,'frete'):vPolo(pid,'frete')).v,d=(cid?vCid(cid,pid,'desl'):vPolo(pid,'desl')).v;
- return `<div class="price" data-ppid="${esc(pid)}" data-pcid="${esc(cid||'')}">${card('frete')}${card('desl')}<div class="tot"><span>Total ${cid?'para esta cidade':'da região'}</span><b class="mono">${f==null&&d==null?'—':brl((f||0)+(d||0))}</b></div></div>`}
+/* caixas de frete e deslocamento: região (cid null) ou cidade */
+function precos(cid){
+ const card=k=>{const x=cid?vCid(cid,k):{v:vReg(S.reg,k),src:vReg(S.reg,k)==null?'none':'reg'};const own=cid?D.cid[cid]?.[k]:vReg(S.reg,k);
+  const t=k==='frete'?['Frete','Levar o material',IC_F]:['Deslocamento','Mão de obra da equipe',IC_D];
+  const src=x.src==='cid'?'Valor só desta cidade':x.src==='reg'?(cid?'Usando o valor da região':'Valor da região'):'Preencha o valor';
+  return `<div class="pc${k==='desl'?' d':''}"><div class="hd"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${t[2]}</svg></span><div><b>${t[0]}</b><small>${t[1]}</small></div></div>
+   <div class="val mono${x.v==null?' empty':''}">${x.v==null?'R$ —':brl(x.v)}</div>
+   <label class="money"><span>R$</span><input data-k="${k}" inputmode="decimal" placeholder="${cid?'Valor só para esta cidade':'Valor para toda a região'}" value="${fmtIn(own)}" aria-label="${t[0]} em reais"></label>
+   <div class="src"><span>${src}</span>${own!=null?`<button type="button" data-clr="${k}">${cid?'Voltar ao valor da região':'Limpar'}</button>`:''}</div></div>`};
+ const f=cid?vCid(cid,'frete').v:vReg(S.reg,'frete'),d=cid?vCid(cid,'desl').v:vReg(S.reg,'desl');
+ return `<div class="price" data-pcid="${esc(cid||'')}">${card('frete')}${card('desl')}<div class="tot"><span>Total</span><b class="mono">${f==null&&d==null?'—':brl((f||0)+(d||0))}</b></div></div>`}
 
-function cidade(B,c){const P=byId[S.polo];
- B.innerHTML=`<div><h1>${esc(c.n)} <small class="hint" style="font-size:14px">${c.uf}</small></h1><p class="hint">Região de ${esc(P.n)}</p></div>
-  <div class="kms"><div class="km"><span>De Curitiba</span><b class="mono">${c.id===BASE.id?'0':kmRoad(BASE,c)} km</b></div><div class="km"><span>Do polo ${esc(P.n)}</span><b class="mono">${kmRoad(P,c)} km</b></div></div>
-  ${precos(S.polo,c.id)}
+function cidade(B,c,Rg){const H=byId[Rg.polo];
+ B.innerHTML=`<div><h1>${esc(c.n)} <small class="hint" style="font-size:14px">${c.uf}</small></h1><p class="hint">${esc(Rg.nome)}</p></div>
+  <div class="kms"><div class="km"><span>De Curitiba</span><b class="mono">${c.id===BASE.id?'0':kmRoad(BASE,c)} km</b></div><div class="km"><span>${H.id===BASE.id?'Região':'De '+esc(H.n)}</span><b class="mono">${H.id===BASE.id?esc(Rg.nome.split(' ')[0]):kmRoad(H,c)+' km'}</b></div></div>
+  ${precos(c.id)}
   <a class="gmap" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Curitiba, PR')}&destination=${encodeURIComponent(c.n+', '+c.uf)}&travelmode=driving">Ver rota real no Google Maps ↗</a>
-  <p class="hint">Km estimados em linha reta + 25%. Para a distância exata, abra a rota no Google Maps.</p>`}
+  <p class="hint">Km estimados (linha reta + 25%). A distância exata está na rota do Google Maps.</p>`}
 
-/* edição de valores */
-$('#body').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const box=i.closest('.price'),pid=box.dataset.ppid,cid=box.dataset.pcid,k=i.dataset.k,v=num(i.value);
- const o=cid?(D.cid[cid]??={}):(D.polo[pid]??={});if(v==null)delete o[k];else o[k]=v;save();draw();toast(v==null?'Valor removido':'Valor salvo')});
+/* digitar valores */
+$('#body').addEventListener('change',e=>{const i=e.target.closest('input[data-k]');if(!i)return;const cid=i.closest('.price').dataset.pcid,k=i.dataset.k,v=num(i.value);
+ const o=cid?(D.cid[cid]??={}):(D.reg[S.reg]??={});if(v==null)delete o[k];else o[k]=v;save();draw();toast(v==null?'Valor removido':'Valor salvo')});
 $('#body').addEventListener('click',e=>{
- const clr=e.target.closest('[data-clr]');if(clr){const box=clr.closest('.price'),cid=box.dataset.pcid,o=cid?D.cid[cid]:D.polo[box.dataset.ppid];if(o)delete o[clr.dataset.clr];save();draw();return}
- const b=e.target.closest('[data-uf],[data-polo],[data-cid]');if(!b)return;
- if(b.dataset.uf)go({uf:b.dataset.uf,polo:null,cid:null});else if(b.dataset.polo)go({polo:b.dataset.polo,cid:null});else go({cid:b.dataset.cid,q:S.q})});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dp').open){if(S.cid)go({cid:null});else if(S.polo)go({polo:null});else if(S.uf)go({uf:null})}});
+ const clr=e.target.closest('[data-clr]');if(clr){const cid=clr.closest('.price').dataset.pcid,o=cid?D.cid[cid]:D.reg[S.reg];if(o)delete o[clr.dataset.clr];save();draw();return}
+ const b=e.target.closest('[data-uf],[data-polo],[data-reg],[data-cid]');if(!b)return;
+ if(b.dataset.uf)go({uf:b.dataset.uf,polo:null,reg:null,cid:null});else if(b.dataset.polo)abrePolo(b.dataset.polo);else if(b.dataset.reg)go({reg:b.dataset.reg,cid:null});else go({cid:b.dataset.cid,q:S.q})});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dv').open&&!e.target.closest('input'))back()});
 $('#grab').onclick=()=>$('#panel').classList.toggle('min');
 
-/* parâmetros */
-$('#b-par').onclick=()=>{$('#p-fkm').value=fmtIn(num(D.par.fkm));$('#p-dkm').value=fmtIn(num(D.par.dkm));$('#p-min').value=fmtIn(num(D.par.min));$('#dp').showModal()};
-$('#dp').onclose=()=>{if($('#dp').returnValue!=='ok')return;D.par={fkm:num($('#p-fkm').value),dkm:num($('#p-dkm').value),min:num($('#p-min').value)};save();draw();toast('Parâmetros salvos')};
-$('#p-zera').onclick=()=>{if(!confirm('Apagar todos os valores de frete e deslocamento?'))return;D={polo:{},cid:{},par:{}};save();$('#dp').close();draw();toast('Valores apagados')};
+/* tabela para Excel */
+$('#b-csv').onclick=()=>{const rows=[['Estado','Metrópole','Região','Cidade','Km de Curitiba','Frete (R$)','Deslocamento (R$)','Total (R$)']];
+ for(const r of Object.values(REG))for(const id of r.cid){const c=byId[id],f=vCid(id,'frete').v,d=vCid(id,'desl').v;rows.push([r.uf,cityName(r.polo),r.nome,c.n,id===BASE.id?0:kmRoad(BASE,c),fmtIn(f),fmtIn(d),f==null&&d==null?'':fmtIn((f||0)+(d||0))])}
+ baixa('\ufeff'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')).join('\r\n'),'text/csv','imartec-precos-por-regiao.csv')};
+function baixa(txt,type,nome){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
-/* tabela CSV (abre no Excel) */
-$('#b-csv').onclick=()=>{const rows=[['Estado','Polo','Cidade','Km de Curitiba','Km do polo','Frete (R$)','Deslocamento (R$)','Total (R$)']];
- for(const uf in POLOS)for(const [n] of POLOS[uf]){const pid=uf+':'+n,P=byId[pid];for(const {c,d} of [{c:P,d:0},...cidadesDoPolo(pid)]){const f=vCid(c.id,pid,'frete').v,dl=vCid(c.id,pid,'desl').v;rows.push([uf,n,c.n,c.id===BASE.id?0:kmRoad(BASE,c),d,fmtIn(f),fmtIn(dl),f==null&&dl==null?'':fmtIn((f||0)+(dl||0))])}}
- const csv='\ufeff'+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='imartec-precos-por-regiao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+/* passar valores entre aparelhos */
+$('#b-more').onclick=()=>$('#dv').showModal();
+$('#v-exp').onclick=()=>{baixa(JSON.stringify({imartec:'geo-precos',v:2,...D}),'application/json','imartec-valores-'+new Date().toISOString().slice(0,10)+'.json');toast('Arquivo salvo')};
+$('#v-imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());if(j.imartec!=='geo-precos')throw 0;
+  const ok=(o)=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>v&&typeof v==='object').map(([k,v])=>[k,{...(num(v.frete)!=null&&{frete:num(v.frete)}),...(num(v.desl)!=null&&{desl:num(v.desl)})}]));
+  if(!confirm('Trocar os valores deste aparelho pelos do arquivo?'))return;
+  D={reg:ok(j.reg),cid:ok(j.cid)};save();$('#dv').close();draw();toast('Valores carregados')}catch{toast('Esse arquivo não é de valores da Imartec')}};
+$('#v-zera').onclick=()=>{if(!confirm('Apagar todos os valores de frete e deslocamento deste aparelho?'))return;D={reg:{},cid:{}};save();$('#dv').close();draw();toast('Valores apagados')};
 
 draw();
 </script>
