@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Geolocalização de preço — Inmartech</title>
+<title>Geolocalização — Inmartech</title>
+<meta name="inm-nome" content="__INM_NOME__">
 <meta name="theme-color" content="#061019">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -171,6 +172,28 @@ dialog{background:#fff}
 .pri{background:var(--ice);color:#fff}
 .toast{background:var(--navy);color:#fff;border:0}
 .grab::before{background:var(--ln2)}
+.it.big{padding:16px;align-items:flex-start}
+.bic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#dcebfd;color:var(--ice2);flex:none}
+.bic.f{background:#fde9cf;color:var(--warm)}.bic svg{width:24px;height:24px}
+.lead{margin:6px 0 4px;font-size:15px}
+.dia{display:grid;gap:8px;padding-top:4px}
+.dh2{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--navy);padding-bottom:4px}
+.dh2 b{font-size:17px}.dh2 span{color:var(--mu);font-size:13px}
+.stop{border:1px solid var(--ln);border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px;scroll-margin-top:8px}
+.stop.on{border-color:var(--warm);box-shadow:0 0 0 2px rgba(224,123,0,.2)}
+.stop.ok{background:#f1fbf6}
+.sh2{display:flex;align-items:center;gap:10px}.sh2 .nm{flex:1}.sh2 .nm b{display:block}.sh2 .nm small{color:var(--mu);font-size:12px}
+.nb{width:28px;height:28px;border-radius:50%;background:var(--ice);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.stop.ok .nb{background:var(--ok)}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--ok)}
+.cts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cts li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 10px;border-radius:10px;background:#f3f7fb;font-size:14px}
+.cts small{grid-column:1;color:var(--mu);font-size:12px}.cts a{grid-row:1/3;grid-column:2;align-self:center;color:var(--ice2);font-weight:600;font-size:13px;text-decoration:none}
+.segs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mu)}
+.segs a{padding:6px 10px;border-radius:999px;border:1px solid var(--ln2);color:var(--ice2);text-decoration:none;font-weight:600;background:#fff}
+.segs a:hover{background:#eef5ff}
+.nmk{width:28px;height:28px;border-radius:50%;background:var(--ice);color:#fff;border:3px solid #fff;display:grid;place-items:center;font:600 12px Inter,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.nmk.ok{background:var(--ok)}.nmk.on{background:var(--warm);transform:scale(1.2)}
 @media(max-width:760px){.panel{top:auto}.ttl{font-size:13px;padding-left:10px}.logo{height:26px}}
 </style>
 </head>
@@ -180,7 +203,7 @@ dialog{background:#fff}
 <header class="top">
  <div class="brand">
   <img class="logo" src="/inmartech-logo-dark.png" alt="INMARTECH Refrigeração" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'logot',textContent:'INMARTECH'}))">
-  <span class="ttl">Geolocalização de preço</span>
+  <span class="ttl">Geolocalização</span>
  </div>
  <button class="tbtn" id="b-csv" title="Baixar tabela de preços (Excel)">⇩<span class="t"> Tabela</span></button>
  <button class="tbtn" id="b-more" title="Passar valores para outro aparelho" aria-haspopup="dialog">⋯<span class="t"> Valores</span></button>
@@ -210,7 +233,7 @@ const UFS={PR:'Paraná',SC:'Santa Catarina'};
 const C=[
 ['PR','Curitiba',-25.4284,-49.2733],['PR','São José dos Pinhais',-25.5302,-49.2064],['PR','Colombo',-25.2917,-49.2242],['PR','Almirante Tamandaré',-25.3249,-49.31],['PR','Pinhais',-25.4448,-49.1926],['PR','Araucária',-25.5927,-49.41],['PR','Campo Largo',-25.4597,-49.5277],['PR','Fazenda Rio Grande',-25.662,-49.3073],['PR','Piraquara',-25.4419,-49.0628],['PR','Campina Grande do Sul',-25.3046,-49.0553],['PR','Quatro Barras',-25.3656,-49.077],['PR','Campo Magro',-25.3687,-49.4501],['PR','Rio Branco do Sul',-25.1897,-49.3141],['PR','Mandirituba',-25.777,-49.3256],['PR','Balsa Nova',-25.5804,-49.6323],['PR','Contenda',-25.6788,-49.535],
 ['PR','Paranaguá',-25.5205,-48.5095],['PR','Antonina',-25.4286,-48.7118],['PR','Morretes',-25.4744,-48.8345],['PR','Matinhos',-25.8174,-48.5428],['PR','Guaratuba',-25.8817,-48.5752],['PR','Pontal do Paraná',-25.6733,-48.5111],['PR','Guaraqueçaba',-25.3071,-48.3206],
-['PR','Ponta Grossa',-25.0916,-50.1668],['PR','Castro',-24.7891,-50.0119],['PR','Carambeí',-24.9177,-50.0985],['PR','Palmeira',-25.4296,-50.006],['PR','Lapa',-25.7671,-49.7168],['PR','Rio Negro',-26.1,-49.7978],['PR','São Mateus do Sul',-25.8677,-50.3842],['PR','Irati',-25.4673,-50.6511],['PR','Piraí do Sul',-24.5262,-49.9493],['PR','Jaguariaíva',-24.2439,-49.7066],['PR','Tibagi',-24.5153,-50.4176],['PR','Telêmaco Borba',-24.3245,-50.6176],['PR','Prudentópolis',-25.2122,-50.9779],
+['PR','Ponta Grossa',-25.0916,-50.1668],['PR','Castro',-24.7891,-50.0119],['PR','Carambeí',-24.9177,-50.0985],['PR','Palmeira',-25.4296,-50.006],['PR','Lapa',-25.7671,-49.7168],['PR','Rio Negro',-26.1,-49.7978],['PR','São Mateus do Sul',-25.8677,-50.3842],['PR','Irati',-25.4673,-50.6511],['PR','Piraí do Sul',-24.5262,-49.9493],['PR','Jaguariaíva',-24.2439,-49.7066],['PR','Tibagi',-24.5153,-50.4176],['PR','Telêmaco Borba',-24.3245,-50.6176],['PR','Ortigueira',-24.2083,-50.9494],['PR','Mauá da Serra',-23.8988,-51.2277],['PR','Imbituva',-25.2297,-50.6044],['PR','Prudentópolis',-25.2122,-50.9779],
 ['PR','Guarapuava',-25.3902,-51.4623],['PR','Pitanga',-24.7572,-51.7596],['PR','União da Vitória',-26.2273,-51.0873],['PR','Laranjeiras do Sul',-25.4077,-52.4109],['PR','Palmas',-26.4842,-51.9906],['PR','Pato Branco',-26.2295,-52.6716],['PR','Francisco Beltrão',-26.0817,-53.0535],['PR','Dois Vizinhos',-25.7333,-53.0573],['PR','Coronel Vivida',-25.9797,-52.5678],['PR','Realeza',-25.7711,-53.5326],['PR','Ampére',-25.9152,-53.4729],['PR','Santo Antônio do Sudoeste',-26.0737,-53.7251],['PR','Capanema',-25.6691,-53.8055],
 ['PR','Cascavel',-24.9555,-53.4552],['PR','Toledo',-24.7246,-53.7412],['PR','Marechal Cândido Rondon',-24.556,-54.0567],['PR','Corbélia',-24.7971,-53.3066],['PR','Assis Chateaubriand',-24.4168,-53.5213],['PR','Palotina',-24.2868,-53.8404],['PR','Guaíra',-24.085,-54.2573],['PR','Goioerê',-24.1835,-53.0248],
 ['PR','Foz do Iguaçu',-25.5163,-54.5854],['PR','Santa Terezinha de Itaipu',-25.4391,-54.4002],['PR','São Miguel do Iguaçu',-25.3492,-54.2405],['PR','Medianeira',-25.2954,-54.0939],['PR','Matelândia',-25.2406,-53.9963],['PR','Itaipulândia',-25.1366,-54.3001],
@@ -276,14 +299,14 @@ const tip=(m,n,perm)=>m.bindTooltip(n,{permanent:!!perm,className:'lb',direction
 const fit=(pts,max)=>map.flyToBounds(pts.length>1?pts:L.latLng(pts[0]).toBounds(30000),{...pad(),maxZoom:max||11,duration:.8});
 
 /* ---------- navegação: estado › metrópole › (opção de Curitiba) › cidade ---------- */
-let S={uf:null,polo:null,reg:null,cid:null,q:''};
+let S={uf:null,modo:null,polo:null,reg:null,cid:null,q:''};
 function go(n){Object.assign(S,n);if(!('q' in n))S.q='';draw();$('#body').scrollTop=0;if(isMobile())$('#panel').classList.remove('min')}
 const cityName=id=>byId[id].n;
-function crumbs(){const p=[],sep='<i>›</i>',lv=[['root','Sul'],S.uf&&['uf',UFS[S.uf]],S.polo&&['polo',cityName(S.polo)],S.reg&&S.polo===BASE.id&&['reg',REG[S.reg].nome],S.cid&&['cid',cityName(S.cid)]].filter(Boolean);
+function crumbs(){const p=[],sep='<i>›</i>',lv=[['root','Sul'],S.uf&&['uf',UFS[S.uf]],S.modo&&['modo',S.modo==='rota'?'Rota de venda':'Frete'],S.polo&&['polo',cityName(S.polo)],S.reg&&S.polo===BASE.id&&['reg',REG[S.reg].nome],S.cid&&['cid',cityName(S.cid)]].filter(Boolean);
  lv.forEach(([k,n],i)=>{if(i)p.push(sep);p.push(i===lv.length-1?`<b>${esc(n)}</b>`:`<button data-go="${k}">${esc(n)}</button>`)});$('#crumbs').innerHTML=p.join('')}
 $('#crumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
- go(g==='root'?{uf:null,polo:null,reg:null,cid:null}:g==='uf'?{polo:null,reg:null,cid:null}:g==='polo'?{reg:S.polo===BASE.id?null:S.reg,cid:null}:{cid:null})};
-function back(){if(S.cid)go({cid:null});else if(S.reg&&S.polo===BASE.id)go({reg:null});else if(S.polo)go({polo:null,reg:null});else if(S.uf)go({uf:null})}
+ go(g==='root'?{uf:null,modo:null,polo:null,reg:null,cid:null}:g==='uf'?{modo:null,polo:null,reg:null,cid:null}:g==='modo'?{polo:null,reg:null,cid:null}:g==='polo'?{reg:S.polo===BASE.id?null:S.reg,cid:null}:{cid:null})};
+function back(){if(S.cid)go({cid:null});else if(S.reg&&S.polo===BASE.id)go({reg:null});else if(S.polo)go({polo:null,reg:null});else if(S.modo)go({modo:null});else if(S.uf)go({uf:null})}
 
 const vals=(f,d)=>`<span class="vv">Frete <b class="mono" style="display:inline">${brl(f)}</b><br>Desl. <b class="mono" style="display:inline">${brl(d)}</b></span>`;
 const IC_F='<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>';
@@ -291,28 +314,36 @@ const IC_D='<circle cx="9" cy="7" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle
 
 function abrePolo(pid){const rs=regsDoPolo(pid);go({polo:pid,reg:rs.length===1?rs[0].id:null,cid:null})}
 
-function draw(){crumbs();layer.clearLayers();const B=$('#body');
+function draw(){crumbs();layer.clearLayers();const B=$('#body');$('#b-csv').hidden=$('#b-more').hidden=S.modo!=='frete';
  /* estados */
  if(!S.uf){
   B.innerHTML=`<h1>Escolha o estado</h1><p class="hint">Saída sempre de Curitiba. Toque no estado para ver as metrópoles.</p>`+
    Object.entries(UFS).map(([uf,n])=>`<button class="it uf" data-uf="${uf}"><span class="sg">${uf}</span><span class="nm"><b>${n}</b><small>${POLOS[uf].length} metrópoles · ${C.filter(c=>c.uf===uf).length} cidades</small></span><span class="chev">›</span></button>`).join('');
-  for(const uf in POLOS)for(const n of POLOS[uf]){const c=byId[uf+':'+n];tip(L.marker([c.la,c.lo],{icon:ico('p')}),n).on('click',()=>{S.uf=uf;abrePolo(c.id)}).addTo(layer)}
+  for(const uf in POLOS)for(const n of POLOS[uf]){const c=byId[uf+':'+n];tip(L.marker([c.la,c.lo],{icon:ico('p')}),n).on('click',()=>go({uf,modo:null,polo:null,reg:null,cid:null})).addTo(layer)}
   fit(C.map(c=>[c.la,c.lo]),7);return}
+ /* primeiro: frete ou rota de venda */
+ if(!S.modo){const ps=POLOS[S.uf].map(n=>byId[S.uf+':'+n]);
+  B.innerHTML=`<h1>${UFS[S.uf]}</h1><p class="hint">O que você quer ver?</p>
+   <button class="it big" data-modo="rota"><span class="bic">${svg(IC_R)}</span><span class="nm"><b>Rota de venda</b><small>Roteiro saindo de Curitiba para visitar clientes, com seus contatos e empresas dos seus segmentos</small></span><span class="chev">›</span></button>
+   <button class="it big" data-modo="frete"><span class="bic f">${svg(IC_F)}</span><span class="nm"><b>Frete</b><small>Valores de frete e deslocamento por região</small></span><span class="chev">›</span></button>`;
+  ps.forEach(c=>tip(L.marker([c.la,c.lo],{icon:ico('p')}),c.n,true).addTo(layer));
+  fit(ps.map(c=>[c.la,c.lo]),8);return}
  /* metrópoles do estado */
  if(!S.polo){const ps=POLOS[S.uf].map(n=>byId[S.uf+':'+n]);
-  B.innerHTML=`<h1>${UFS[S.uf]}</h1><p class="hint">Metrópoles. Toque para abrir as cidades ao redor.</p>`+
+  B.innerHTML=`<h1>${UFS[S.uf]}</h1><p class="hint">${S.modo==='rota'?'Escolha a região da rota. Saída sempre de Curitiba.':'Metrópoles. Toque para abrir as cidades ao redor.'}</p>`+
    ps.map(c=>{const rs=regsDoPolo(c.id),tot=rs.reduce((s,r)=>s+r.cid.length,0);return `<button class="it" data-polo="${esc(c.id)}"><span class="dot p"></span><span class="nm"><b>${esc(c.n)}</b><small>${c.id===BASE.id?'Base · 3 opções':kmRoad(BASE,c)+' km de Curitiba'} · ${tot} cidades</small></span><span class="chev">›</span></button>`}).join('');
   ps.forEach(c=>tip(L.marker([c.la,c.lo],{icon:ico('p')}),c.n,true).on('click',()=>abrePolo(c.id)).addTo(layer));
   fit(ps.map(c=>[c.la,c.lo]),8);return}
  /* Curitiba: três opções */
  if(!S.reg){const rs=regsDoPolo(S.polo);
   B.innerHTML=`<h1>Curitiba</h1><p class="hint">Base da Inmartech. Escolha a região:</p>`+
-   rs.map(r=>`<button class="it" data-reg="${esc(r.id)}"><span class="dot" style="background:${r.cor};box-shadow:0 0 10px ${r.cor}"></span><span class="nm"><b>${esc(r.nome)}</b><small>${esc(r.sub)} · ${r.cid.length} cidades</small></span>${vals(vReg(r.id,'frete'),vReg(r.id,'desl'))}</button>`).join('');
+   rs.map(r=>`<button class="it" data-reg="${esc(r.id)}"><span class="dot" style="background:${r.cor};box-shadow:0 0 10px ${r.cor}"></span><span class="nm"><b>${esc(r.nome)}</b><small>${esc(r.sub)} · ${r.cid.length} cidades</small></span>${S.modo==='rota'?'<span class="chev">›</span>':vals(vReg(r.id,'frete'),vReg(r.id,'desl'))}</button>`).join('');
   const pts=[];rs.forEach(r=>r.cid.forEach(id=>{const c=byId[id];pts.push([c.la,c.lo]);if(id===BASE.id)return;tip(L.marker([c.la,c.lo],{icon:ico('',r.cor)}),c.n+' · '+r.nome).on('click',()=>go({reg:r.id,cid:id})).addTo(layer)}));
   tip(L.marker([BASE.la,BASE.lo],{icon:ico('p'),zIndexOffset:2000}),'Curitiba',true).addTo(layer);
   fit(pts,9);return}
  /* região e cidade */
  const Rg=REG[S.reg],H=byId[Rg.polo];
+ if(S.modo==='rota'){rota(B,Rg);return}
  Rg.cid.forEach(id=>{const c=byId[id],on=id===S.cid;if(id!==H.id&&on)L.polyline([[H.la,H.lo],[c.la,c.lo]],{color:on?'#e07b00':Rg.cor,weight:on?3:1.5,opacity:on?.95:.45,interactive:false}).addTo(layer);
   tip(L.marker([c.la,c.lo],{icon:ico((id===H.id?'p ':'')+(on?'on':''),id===H.id||on?null:Rg.cor),zIndexOffset:on||id===H.id?1000:0}),c.n,on||id===H.id||Rg.cid.length<=18).on('click',()=>go({cid:id})).addTo(layer)});
  const fora=!Rg.cid.includes(H.id);if(fora)tip(L.marker([H.la,H.lo],{icon:ico('p'),zIndexOffset:2000}),H.n,true).addTo(layer);
@@ -326,6 +357,79 @@ function draw(){crumbs();layer.clearLayers();const B=$('#body');
  lst();$('#q')&&($('#q').oninput=e=>{S.q=e.target.value;lst()});
  fit([...Rg.cid,...(fora?[H.id]:[])].map(id=>[byId[id].la,byId[id].lo]),10);
 }
+
+/* ---------- rota de venda ---------- */
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC_R='<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>';
+const SEG=[['Supermercados','supermercado'],['Açougues','açougue'],['Restaurantes','restaurante'],['Distribuidoras de bebidas','distribuidora de bebidas'],['CDs e frigoríficos','frigorífico']];
+const NOME=(()=>{const m=document.querySelector('meta[name=inm-nome]')?.content||'';return m.includes('INM_NOME')?'':m})();
+const POR_DIA=4,KM_DIA=380;
+const xy=(c,lat0)=>[c.lo*111.32*Math.cos(rad(lat0)),c.la*110.57];
+const METRO=new Set(CWB_GR[0].lista.map(n=>'PR:'+n));
+/* ordem das cidades: as que ficam no caminho (por onde passa) e depois a região, sempre a mais perto em seguida */
+/* caminho pelas rodovias principais (cidades por onde a estrada passa) */
+const CAMINHO={'PR:Londrina':['Palmeira','Ponta Grossa','Ortigueira','Mauá da Serra','Apucarana','Londrina'],
+ 'PR:Maringá':['Palmeira','Ponta Grossa','Ortigueira','Mauá da Serra','Apucarana','Mandaguari','Maringá'],
+ 'PR:Cascavel':['Palmeira','Irati','Prudentópolis','Guarapuava','Laranjeiras do Sul','Cascavel'],
+ 'PR:Foz do Iguaçu':['Palmeira','Irati','Prudentópolis','Guarapuava','Laranjeiras do Sul','Cascavel','Matelândia','Medianeira','Foz do Iguaçu'],
+ 'PR:Pato Branco':['Palmeira','Irati','Prudentópolis','Guarapuava','Coronel Vivida','Pato Branco'],
+ 'SC:Joinville':['Joinville'],'SC:Blumenau':['Joinville','Jaraguá do Sul','Pomerode','Blumenau'],
+ 'SC:Florianópolis':['Joinville','Itajaí','Balneário Camboriú','Tijucas','Florianópolis'],
+ 'SC:Criciúma':['Joinville','Itajaí','Balneário Camboriú','Tijucas','Florianópolis','Palhoça','Imbituba','Laguna','Tubarão','Criciúma'],
+ 'SC:Chapecó':['Lapa','São Mateus do Sul','União da Vitória','Palmas','Xanxerê','Chapecó'],
+ 'SC:Lages':['Rio Negro','Mafra','Curitibanos','Lages'],
+ 'SC:Joaçaba':['Lapa','São Mateus do Sul','União da Vitória','Caçador','Videira','Joaçaba']};
+const achaCid=n=>C.find(c=>c.n===n);
+/* ordem: primeiro as cidades por onde a estrada passa, depois a região, sempre a mais perto em seguida */
+function rotaDe(Rg){const H=byId[Rg.polo],reg=Rg.cid.filter(id=>id!==BASE.id),cor=[];
+ if(H.id!==BASE.id){const pth=[BASE,...(CAMINHO[H.id]||[H.n]).map(achaCid).filter(Boolean)],l0=-26,P=pth.map(c=>xy(c,l0));let acc=0;const segs=[];
+  for(let i=0;i<P.length-1;i++){const[ax,ay]=P[i],[bx,by]=P[i+1],L=Math.hypot(bx-ax,by-ay)||1;segs.push({ax,ay,bx,by,L,acc});acc+=L}
+  for(const c of C){if(c.id===BASE.id||reg.includes(c.id)||METRO.has(c.id))continue;const[px,py]=xy(c,l0);let best=null;
+   for(const g of segs){let t=((px-g.ax)*(g.bx-g.ax)+(py-g.ay)*(g.by-g.ay))/(g.L*g.L);t=Math.max(0,Math.min(1,t));const d=Math.hypot(px-(g.ax+t*(g.bx-g.ax)),py-(g.ay+t*(g.by-g.ay)));if(!best||d<best.d)best={d,pos:g.acc+t*g.L}}
+   if(best&&best.d<=18&&best.pos>30)cor.push({id:c.id,pos:best.pos})}
+  cor.sort((a,b)=>a.pos-b.pos)}
+ const out=cor.map(x=>x.id);let cur=out.length?byId[out[out.length-1]]:BASE,rest=[...reg];
+ while(rest.length){rest.sort((a,b)=>dist(cur,byId[a])-dist(cur,byId[b]));const n=rest.shift();out.push(n);cur=byId[n]}
+ return out}
+function dias(ids){const d=[];let cur=BASE,dia=null;
+ for(const id of ids){const c=byId[id],km=kmRoad(cur,c);if(!dia||dia.ids.length>=POR_DIA||(dia.km+km>KM_DIA&&dia.ids.length)){dia={ids:[],km:0,de:cur};d.push(dia)}dia.ids.push(id);dia.km+=km;cur=c}
+ return d}
+const lugar=c=>c.n+', '+c.uf;
+const gDia=dia=>{const ids=dia.ids,u=new URL('https://www.google.com/maps/dir/');u.searchParams.set('api','1');u.searchParams.set('origin',lugar(dia.de));u.searchParams.set('destination',lugar(byId[ids[ids.length-1]]));if(ids.length>1)u.searchParams.set('waypoints',ids.slice(0,-1).map(id=>lugar(byId[id])).join('|'));u.searchParams.set('travelmode','driving');return u.href};
+const gBusca=(q,c)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' em '+c.n+' '+c.uf);
+const VKEY='inmartech-rota-visitas';let VIS;try{VIS=JSON.parse(localStorage.getItem(VKEY))||{}}catch{VIS={}}
+/* contatos da Prospecção do app (só quando aberto dentro do app, com login) */
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+let CONT=null,CONT_ERR=false;
+async function carregaContatos(){if(CONT||CONT_ERR)return;try{const r=await fetch('/api/reports',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw 0;const j=await r.json(),m={},vistos=new Set();
+  for(const rep of j.reports||[])for(const c of rep.contacts||[]){const k=norm(c.email)||norm(c.company);if(!k||vistos.has(k))continue;vistos.add(k);
+   const cid=norm(String(c.city||'').split(/·|\/|,| - /)[0]),uf=String(c.state||'').toUpperCase().slice(0,2);(m[cid]??=[]).push({company:c.company||c.email||'Contato',segment:c.segment||'',phone:c.phone||'',email:c.email||'',uf})}
+  CONT=m}catch{CONT_ERR=true}
+ if(S.modo==='rota'&&S.reg)draw()}
+const contatosEm=c=>(CONT?.[norm(c.n)]||[]).filter(x=>!x.uf||x.uf===c.uf);
+const numIco=(n,on,feito)=>L.divIcon({className:'',html:`<div class="nmk${on?' on':''}${feito?' ok':''}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14]});
+function rota(B,Rg){const ids=rotaDe(Rg),ds=dias(ids),kmT=ds.reduce((s,d)=>s+d.km,0),nC=CONT?ids.reduce((s,id)=>s+contatosEm(byId[id]).length,0):0;
+ carregaContatos();
+ const pts=[[BASE.la,BASE.lo],...ids.map(id=>[byId[id].la,byId[id].lo])];
+ L.polyline(pts,{color:'#1769c9',weight:4,opacity:.8,dashArray:'1 0'}).addTo(layer);
+ tip(L.marker([BASE.la,BASE.lo],{icon:ico('p'),zIndexOffset:3000}),'Saída: Curitiba',true).addTo(layer);
+ ids.forEach((id,i)=>{const c=byId[id];tip(L.marker([c.la,c.lo],{icon:numIco(i+1,id===S.cid,!!VIS[id]),zIndexOffset:id===S.cid?2000:1000}),(i+1)+'. '+c.n,id===S.cid||ids.length<=14).on('click',()=>{S.cid=id;draw();document.getElementById('st-'+CSS.escape(id))?.scrollIntoView({behavior:'smooth',block:'start'})}).addTo(layer)});
+ let n=0;
+ B.innerHTML=`<div><h1>Rota de venda · ${esc(Rg.nome.replace(/^Região de /,''))}</h1>
+  <p class="lead">${NOME?esc(NOME)+', m':'M'}ontei uma rota para você visitar clientes: <b>${ids.length} cidades em ${ds.length} ${ds.length>1?'dias':'dia'}</b>, cerca de <b>${kmT.toLocaleString('pt-BR')} km</b> saindo de Curitiba.</p>
+  <p class="hint">${CONT?nC?`${nC} contatos seus da Prospecção estão nessa rota.`:'Nenhum contato da Prospecção nessas cidades ainda: use "Procurar empresas" em cada parada.':CONT_ERR?'Seus contatos da Prospecção aparecem aqui quando você abre pelo app.':'Carregando seus contatos da Prospecção…'}</p></div>
+  ${ds.map((d,di)=>`<section class="dia"><div class="dh2"><b>Dia ${di+1}</b><span>${d.ids.length} ${d.ids.length>1?'cidades':'cidade'} · ~${d.km} km</span></div>
+   <a class="gmap" target="_blank" rel="noopener" href="${esc(gDia(d))}">Abrir o dia ${di+1} no Google Maps ↗</a>
+   ${d.ids.map(id=>{const c=byId[id],i=++n,ct=contatosEm(c),prev=i===1?BASE:byId[ids[i-2]];return `<div class="stop${id===S.cid?' on':''}${VIS[id]?' ok':''}" id="st-${esc(id)}">
+    <div class="sh2"><span class="nb">${i}</span><div class="nm"><b>${esc(c.n)}</b><small>${kmRoad(prev,c)} km de ${esc(prev.n)}${regDe[id]!==Rg.id?' · no caminho':''}</small></div>
+     <label class="chk"><input type="checkbox" data-vis="${esc(id)}"${VIS[id]?' checked':''}> Visitado</label></div>
+    ${ct.length?`<ul class="cts">${ct.map(x=>`<li><b>${esc(x.company)}</b>${x.segment?`<small>${esc(x.segment)}</small>`:''}${x.phone?`<a href="tel:${esc(x.phone.replace(/[^\d+]/g,''))}">${esc(x.phone)}</a>`:''}</li>`).join('')}</ul>`:''}
+    <div class="segs"><span>Procurar empresas:</span>${SEG.map(([t,q])=>`<a target="_blank" rel="noopener" href="${esc(gBusca(q,c))}">${t}</a>`).join('')}</div></div>`}).join('')}
+  </section>`).join('')}
+  <a class="gmap" target="_blank" rel="noopener" href="${esc('https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(lugar(byId[ids[ids.length-1]]))+'&destination='+encodeURIComponent('Curitiba, PR')+'&travelmode=driving')}">Volta para Curitiba ↗</a>
+  <p class="hint">Distâncias estimadas. O caminho exato e o tempo de viagem estão nos links do Google Maps.</p>`;
+ if(!S.cid)fit(pts,11)}
+$('#body').addEventListener('change',e=>{const i=e.target.closest('input[data-vis]');if(!i)return;const id=i.dataset.vis;if(i.checked)VIS[id]=new Date().toISOString().slice(0,10);else delete VIS[id];try{localStorage.setItem(VKEY,JSON.stringify(VIS))}catch{}draw()});
 
 /* caixas de frete e deslocamento: região (cid null) ou cidade */
 function precos(cid){
@@ -351,8 +455,8 @@ $('#body').addEventListener('change',e=>{const i=e.target.closest('input[data-k]
  const o=cid?(D.cid[cid]??={}):(D.reg[S.reg]??={});if(v==null)delete o[k];else o[k]=v;save();draw();toast(v==null?'Valor removido':'Valor salvo')});
 $('#body').addEventListener('click',e=>{
  const clr=e.target.closest('[data-clr]');if(clr){const cid=clr.closest('.price').dataset.pcid,o=cid?D.cid[cid]:D.reg[S.reg];if(o)delete o[clr.dataset.clr];save();draw();return}
- const b=e.target.closest('[data-uf],[data-polo],[data-reg],[data-cid]');if(!b)return;
- if(b.dataset.uf)go({uf:b.dataset.uf,polo:null,reg:null,cid:null});else if(b.dataset.polo)abrePolo(b.dataset.polo);else if(b.dataset.reg)go({reg:b.dataset.reg,cid:null});else go({cid:b.dataset.cid,q:S.q})});
+ const b=e.target.closest('[data-uf],[data-modo],[data-polo],[data-reg],[data-cid]');if(!b)return;
+ if(b.dataset.uf)go({uf:b.dataset.uf,modo:null,polo:null,reg:null,cid:null});else if(b.dataset.modo)go({modo:b.dataset.modo,polo:null,reg:null,cid:null});else if(b.dataset.polo)abrePolo(b.dataset.polo);else if(b.dataset.reg)go({reg:b.dataset.reg,cid:null});else go({cid:b.dataset.cid,q:S.q})});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dv').open&&!e.target.closest('input'))back()});
 $('#grab').onclick=()=>$('#panel').classList.toggle('min');
 
