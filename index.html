@@ -920,11 +920,12 @@ if(WEB&&instalado())$('#b-inst').hidden=true;
 if(WEB&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* menu lateral (foto) */
-const NAV=[['inicio','home','Início'],['lanc','list','Lançamentos'],['cartao','card','Cartão de crédito'],['contas','bank','Registro de conta'],['he','clock','Hora extra'],['@fixas','rep','Contas fixas'],['planos','star','Planos'],['@novo','plus','Novo lançamento']];
+const NAV=[['inicio','home','Início'],['lanc','list','Lançamentos'],['cartao','card','Cartão de crédito'],['contas','bank','Registro de conta'],['he','clock','Hora extra'],['@fixas','rep','Contas fixas'],['@geo','pin','Geolocalização de preço'],['planos','star','Planos'],['@novo','plus','Novo lançamento']];
+IC.pin=I('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>');
 function navR(){$('#d-nav').innerHTML=NAV.map(([k,i,n])=>`<button class="dn" data-nav="${k}"${k===tab?' aria-current="true"':''}>${IC[i]}${n}</button>`).join('')}
 function drawer(open){$('#drawer').hidden=$('#scrim').hidden=!open;if(open){navR();$('#drawer .dn').focus()}else $('#av').focus()}
 $('#av').onclick=()=>drawer(true);$('#scrim').onclick=()=>drawer(false);
-$('#d-nav').onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;drawer(false);if(k==='@fixas')openFixas();else if(k==='@novo')openL({tipo:'despesa'});else{tab=k;render();scrollTo({top:0})}};
+$('#d-nav').onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const k=b.dataset.nav;drawer(false);if(k==='@geo')location.href='geo-preco.html';else if(k==='@fixas')openFixas();else if(k==='@novo')openL({tipo:'despesa'});else{tab=k;render();scrollTo({top:0})}};
 $('#b-out').insertAdjacentHTML('afterbegin',IC.out);
 /* aparência */
 function tema(v,save){const r=document.documentElement;r.classList.toggle('t-light',v==='light');r.classList.toggle('t-dark',v==='dark');segSet('d-tema',v);try{localStorage.setItem('fin-tema',v)}catch{}if(save&&S.perfil){S.perfil.tema=v;putPerfil().catch(()=>{})}}
