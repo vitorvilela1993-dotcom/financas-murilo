@@ -10,9 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-:root{color-scheme:dark;
---bg:#061019;--pn:rgba(10,22,34,.86);--pn2:rgba(20,40,58,.9);--ln:rgba(120,200,255,.16);--ln2:rgba(120,200,255,.32);
---ink:#e8f4ff;--mu:#8ea6bb;--ice:#5fd4ff;--ice2:#9be8ff;--frost:#2b7bff;--warm:#ffb454;--ok:#43e0a8}
+:root{color-scheme:light;
+--bg:#eef3f7;--pn:rgba(255,255,255,.97);--pn2:#f3f7fb;--ln:#d7e1ea;--ln2:#b7c8d8;
+--ink:#092b42;--mu:#526578;--ice:#1769c9;--ice2:#0b4f9c;--frost:#1769c9;--warm:#e07b00;--ok:#0e8a62;--navy:#071f31}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
@@ -130,16 +130,57 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
 }
 .grab{display:none;width:100%;border:0;background:none;padding:8px 0 0}
 .grab::before{content:"";display:block;margin:0 auto;width:44px;height:5px;border-radius:3px;background:var(--ln2)}
+
+/* ---- visual claro, no padrão do app ---- */
+#map{background:#e9eef2}
+.leaflet-tile-pane{filter:none}
+.top{background:var(--navy);padding:max(10px,env(safe-area-inset-top)) 16px 10px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.top .back{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+.brand{gap:14px;color:#fff}
+.logo{height:34px;width:auto;display:block}
+.brand .logot{color:#fff;letter-spacing:.16em;font-size:15px}
+.ttl{font-weight:600;font-size:16px;color:#cfe3f5;padding-left:14px;border-left:1px solid rgba(255,255,255,.25)}
+.tbtn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff}
+.tbtn:hover{border-color:#fff}
+.panel{top:80px;box-shadow:0 10px 40px rgba(9,43,66,.18);backdrop-filter:none}
+.it{background:#fff}
+.it:hover,.it.on{background:#eef5ff}
+.it .dot{box-shadow:none;border:2px solid #fff;outline:1px solid var(--ln2)}
+.it .dot.p{background:var(--navy);border:3px solid #fff;outline:2px solid var(--ice)}
+.uf .sg{background:var(--navy);color:#fff;border:0}
+.pc{background:#f5f9fe;border-color:#d4e3f5}
+.pc.d{background:#fff8ef;border-color:#f3dfc4}
+.pc .ic{background:#dcebfd}
+.pc.d .ic{background:#fde9cf}
+.money{background:#fff}
+.km{background:#f5f8fb}
+.tot{background:#fff}
+.tot b{color:var(--ice2)}
+.gmap{background:#fff;color:var(--ice2)}
+.gmap:hover{background:#eef5ff}
+.search{background:#fff}
+.mk{background:var(--ice);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mk.p{width:24px;height:24px;background:var(--navy);border:4px solid #fff;box-shadow:0 0 0 2px var(--ice),0 2px 6px rgba(0,0,0,.35)}
+.mk.on{background:var(--warm);border-color:#fff;box-shadow:0 0 0 4px rgba(224,123,0,.3),0 2px 6px rgba(0,0,0,.35)}
+.mk.p::after,.mk.on::after{border-color:var(--ice)}
+.leaflet-tooltip.lb{background:#fff;color:var(--ink);border:1px solid var(--ln2);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.leaflet-control-zoom a{background:#fff!important;color:var(--ink)!important}
+.leaflet-control-attribution{background:rgba(255,255,255,.85)!important;color:var(--mu)!important}
+.leaflet-control-attribution a{color:var(--ice2)!important}
+dialog{background:#fff}
+.pri{background:var(--ice);color:#fff}
+.toast{background:var(--navy);color:#fff;border:0}
+.grab::before{background:var(--ln2)}
+@media(max-width:760px){.panel{top:auto}.ttl{font-size:13px;padding-left:10px}.logo{height:26px}}
 </style>
 </head>
 <body>
 <div id="map" role="region" aria-label="Mapa"></div>
-<div id="grid"></div>
 
 <header class="top">
  <div class="brand">
-  <span class="flake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></span>
-  <div><b>INMARTECH</b><span>Geolocalização de preço</span></div>
+  <img class="logo" src="/inmartech-logo-dark.png" alt="INMARTECH Refrigeração" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'logot',textContent:'INMARTECH'}))">
+  <span class="ttl">Geolocalização de preço</span>
  </div>
  <button class="tbtn" id="b-csv" title="Baixar tabela de preços (Excel)">⇩<span class="t"> Tabela</span></button>
  <button class="tbtn" id="b-more" title="Passar valores para outro aparelho" aria-haspopup="dialog">⋯<span class="t"> Valores</span></button>
@@ -183,10 +224,10 @@ const byId=Object.fromEntries(C.map(c=>[c.id,c]));
 const POLOS={PR:['Curitiba','Londrina','Maringá','Cascavel','Foz do Iguaçu','Pato Branco'],SC:['Joinville','Florianópolis','Blumenau','Chapecó','Lages','Criciúma','Joaçaba']};
 /* Curitiba abre três opções */
 const CWB_GR=[
- {k:'metro',n:'Região metropolitana',d:'Curitiba e as cidades coladas nela',cor:'#5fd4ff',
+ {k:'metro',n:'Região metropolitana',d:'Curitiba e as cidades coladas nela',cor:'#1769c9',
   lista:['Curitiba','São José dos Pinhais','Colombo','Almirante Tamandaré','Pinhais','Araucária','Campo Largo','Fazenda Rio Grande','Piraquara','Campina Grande do Sul','Quatro Barras','Campo Magro','Rio Branco do Sul','Mandirituba','Balsa Nova','Contenda']},
- {k:'prox',n:'Cidades próximas',d:'Ponta Grossa, Castro, Jaguariaíva, Lapa…',cor:'#9be8ff'},
- {k:'lit',n:'Litoral do Paraná',d:'Paranaguá, Guaratuba, Matinhos…',cor:'#43e0a8',
+ {k:'prox',n:'Cidades próximas',d:'Ponta Grossa, Castro, Jaguariaíva, Lapa…',cor:'#7a3cff'},
+ {k:'lit',n:'Litoral do Paraná',d:'Paranaguá, Guaratuba, Matinhos…',cor:'#0e8a62',
   lista:['Paranaguá','Antonina','Morretes','Matinhos','Guaratuba','Pontal do Paraná','Guaraqueçaba']}];
 const BASE=byId['PR:Curitiba'];
 
@@ -205,7 +246,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeou
 const REG={}; // id da região -> {id,uf,polo,nome,sub,cor,cid:[...]}
 for(const uf in POLOS)for(const p of POLOS[uf]){const pid=uf+':'+p;
  if(pid===BASE.id)CWB_GR.forEach(g=>REG[pid+'#'+g.k]={id:pid+'#'+g.k,uf,polo:pid,nome:g.n,sub:g.d,cor:g.cor,cid:[]});
- else REG[pid]={id:pid,uf,polo:pid,nome:'Região de '+p,cor:'#5fd4ff',cid:[pid]}}
+ else REG[pid]={id:pid,uf,polo:pid,nome:'Região de '+p,cor:'#1769c9',cid:[pid]}}
 const regDe={};
 for(const c of C){let rid;
  const g=CWB_GR.find(g=>g.lista?.includes(c.n)&&c.uf==='PR');
@@ -224,11 +265,11 @@ const vReg=(rid,k)=>D.reg[rid]?.[k]??null;
 function vCid(cid,k){const own=D.cid[cid]?.[k];if(own!=null)return{v:own,src:'cid'};const r=vReg(regDe[cid],k);return{v:r,src:r==null?'none':'reg'}}
 
 /* ---------- mapa ---------- */
-const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:14}).setView([-25.6,-51],7);
+const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:18}).setView([-25.6,-51],7);
 L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
 const layer=L.layerGroup().addTo(map);
-const ico=(cls,cor)=>L.divIcon({className:'',html:`<div class="mk ${cls}"${cor?` style="background:${cor};box-shadow:0 0 0 4px ${cor}33,0 0 16px ${cor}"`:''}></div>`,iconSize:[22,22],iconAnchor:[11,11]});
+const ico=(cls,cor)=>L.divIcon({className:'',html:`<div class="mk ${cls}"${cor?` style="background:${cor}"`:''}></div>`,iconSize:[22,22],iconAnchor:[11,11]});
 const isMobile=()=>matchMedia('(max-width:760px)').matches;
 const pad=()=>isMobile()?{paddingTopLeft:[24,90],paddingBottomRight:[24,innerHeight*.58]}:{paddingTopLeft:[430,100],paddingBottomRight:[50,50]};
 const tip=(m,n,perm)=>m.bindTooltip(n,{permanent:!!perm,className:'lb',direction:'top',offset:[0,-10]});
@@ -272,7 +313,7 @@ function draw(){crumbs();layer.clearLayers();const B=$('#body');
   fit(pts,9);return}
  /* região e cidade */
  const Rg=REG[S.reg],H=byId[Rg.polo];
- Rg.cid.forEach(id=>{const c=byId[id],on=id===S.cid;if(id!==H.id)L.polyline([[H.la,H.lo],[c.la,c.lo]],{color:on?'#ffb454':Rg.cor,weight:on?2:1,opacity:on?.9:.22,interactive:false}).addTo(layer);
+ Rg.cid.forEach(id=>{const c=byId[id],on=id===S.cid;if(id!==H.id&&on)L.polyline([[H.la,H.lo],[c.la,c.lo]],{color:on?'#e07b00':Rg.cor,weight:on?3:1.5,opacity:on?.95:.45,interactive:false}).addTo(layer);
   tip(L.marker([c.la,c.lo],{icon:ico((id===H.id?'p ':'')+(on?'on':''),id===H.id||on?null:Rg.cor),zIndexOffset:on||id===H.id?1000:0}),c.n,on||id===H.id||Rg.cid.length<=18).on('click',()=>go({cid:id})).addTo(layer)});
  const fora=!Rg.cid.includes(H.id);if(fora)tip(L.marker([H.la,H.lo],{icon:ico('p'),zIndexOffset:2000}),H.n,true).addTo(layer);
  if(S.cid){cidade(B,byId[S.cid],Rg);const c=byId[S.cid];fit([[H.la,H.lo],[c.la,c.lo]],11);return}
